@@ -1,5 +1,5 @@
-import type { Agent } from '@deepseek-ai/dsh-agent';
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools';
+import type { AgentLike as Agent } from '../runtime/tools.js';
+import type { ToolDefinition } from '../runtime/tools.js';
 import type { WebServerLike } from '../http.js';
 import { guarded } from '../trust-fence.js';
 import type { Pictures } from './pictures.js';

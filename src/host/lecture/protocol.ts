@@ -228,4 +228,4 @@ Judge the meaning, not the spelling, the style or the length. Check every line a
 ## After each call
 Follow \`next\` in the tool result. If a call is rejected, fix every listed problem and send the whole part again. Write nothing in chat beyond one short sentence such as "The next part is ready." The learner has not watched the part yet, so do not repeat its question, its answer or its content in chat.`
 
-export const TOOL_DESCRIPTION = 'Teach one short part of the lesson on the whiteboard, or answer an interruption there. Each step is one spoken line plus at most one board action performed while it is spoken. When the learner has to watch something happen and the state lists a ready experiment for exactly that, in any subject, use it instead of describing it. Follow the Whiteboard Lecture Protocol.'
+export const TOOL_DESCRIPTION = 'Teach one short part of the lesson on the whiteboard, or answer an interruption there. Each step is one spoken line plus at most one board action performed while it is spoken. Follow the Whiteboard Lecture Protocol.'

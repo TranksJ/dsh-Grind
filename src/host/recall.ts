@@ -1,6 +1,6 @@
 /** 今日回顾的存储：题目都在小测里，这里只记每一题下次哪天再问。 */
-import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+import { defineDomain, domainTable } from './runtime/storage.js'
+import type { Domain, DomainFacility } from './runtime/storage.js'
 
 import { copyCircuit, copyLab } from '../model/circuit/plan.js'
 import { localDay } from '../model/course/types.js'

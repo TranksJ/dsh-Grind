@@ -1,38 +1,28 @@
 /**
- * dsh-diagnostic-tutor v2 — 宿主端入口。
+ * 独立版宿主入口。
  *
- * 新主题都是一门课（`course/`：摸底、排课、一节节上、小测），讲课用 `lecture/` 的白板。
- * 更早的主题是教学（一堂白板课）或复习考试（`tutor/`，诊断），照样能接着用。
- * `study.ts` 记着每个对话处在哪种模式，各边的规则、工具和回答捕获都先问它。
- *
- * 宿主纪律：
- *   1. 只用具名导出（不用默认导出，防止 Cordis 静默丢弃 inject）。
- *   2. inject 只声明标准配置一定有的服务（tools、storageDomain）；webServer 与 systemPrompt 用 ctx.inject 挂接。
- *   3. 存储打不开时报错并保持静默，绝不拖垮整个配置。讲课记录单独打不开时，诊断照常能用。
+ * 启动时由 `standalone.ts` 准备好本地服务（存储、工具注册、系统提示、模型循环、HTTP 服务），
+ * 这里负责把课程、白板讲课、复习考试和主线复习的业务模块挂上去。
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-host-webserver'
-import type {} from '@deepseek-ai/dsh-storage-domain'
-import type {} from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-tools'
+import type { Context } from './runtime/context.js'
+import type { SystemPrompt } from './runtime/prompt.js'
+import type { ToolsService } from './runtime/tools.js'
+import type { WebServerLike } from './runtime/context.js'
 
 import { ACTIVITY_DOMAIN, openActivity } from './activity.js'
-import { mountBoardSignal } from './board-signal.js'
 import { bookSide } from './book/mount.js'
 import { attachAnswerCapture } from './capture.js'
 import { courseRoute, courseTools, mountCoursePrompt, registerCourseHttp } from './course/mount.js'
 import type { CourseSide } from './course/mount.js'
 import { COURSE_DOMAIN, openCourseStore } from './course/store.js'
 import { registerStudyHttp } from './http-study.js'
-import { API_PREFIX, registerHttp, type WebServerLike } from './http.js'
+import { API_PREFIX, registerHttp } from './http.js'
 import { Desk } from './lecture/desk.js'
 import { AskEfforts } from './lecture/effort.js'
 import { registerLectureHttp, registerSoundHttp } from './lecture/mount.js'
-import { forgetBackup, MoveIn } from './move-in.js'
+import { forgetBackup } from './move-in.js'
 import { Pictures } from './lecture/pictures.js'
 import { registerPrompt as registerLecturePrompt, wake as wakeLecturer } from './lecture/prompt.js'
-import { mountSignal as mountLectureSignal } from './lecture/signal.js'
 import { DOMAIN_NAME as LECTURE_DOMAIN, openLectureStore, type LectureStore } from './lecture/store.js'
 import { createRegistry as createLectureRegistry } from './lecture/tools.js'
 import { openRecall, RECALL_DOMAIN, type Recall } from './recall.js'
@@ -41,24 +31,19 @@ import { openRoom } from './room.js'
 import { DTUTOR_DOMAIN_NAME, openDtutorStore, type DtutorStore } from './store.js'
 import { ASK_INSTEAD, openStudy, STUDY_DOMAIN_NAME, type Study } from './study.js'
 import { isTutorRunning, promptSession, registerTutorPrompt, type SystemPromptLike } from './tutor/prompt.js'
-import { watchStalls, watchTurns } from './turns.js'
+import { watchTurns } from './turns.js'
 import { createTutorRegistry } from './tutor/tools.js'
-import { hostUpdates } from './update.js'
+import type { DomainFacility } from './runtime/storage.js'
 
-export const name = 'diagnostic-tutor'
+export const name = 'grind-host'
 export const inject = ['tools', 'storageDomain']
 
-function withService(ctx: Context, service: 'webServer' | 'systemPrompt', mount: (target: Context, value: unknown) => void): void {
-  const ready: unknown = ctx.get(service)
-  if (ready) mount(ctx, ready)
-  else ctx.inject([service], (scope) => { mount(scope, scope.get(service)) })
-}
-
+/** 独立版宿主在启动前已经把 webServer / systemPrompt 放进服务表。 */
 export async function apply(ctx: Context): Promise<void> {
-  const tools = ctx.get('tools')
-  const facility = ctx.get('storageDomain')
+  const tools = ctx.get('tools') as ToolsService | undefined
+  const facility = ctx.get('storageDomain') as DomainFacility | undefined
   if (!tools || !facility) {
-    ctx.logger.error(`[diagnostic-tutor] missing required service(s):${tools ? '' : ' tools'}${facility ? '' : ' storageDomain'}`)
+    ctx.logger.error(`[grind] missing required service(s):${tools ? '' : ' tools'}${facility ? '' : ' storageDomain'}`)
     return
   }
 
@@ -69,7 +54,7 @@ export async function apply(ctx: Context): Promise<void> {
       return store
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)
-      ctx.logger.error(`[diagnostic-tutor] could not open storage domain "${domain}": ${reason}. ${effect}`)
+      ctx.logger.error(`[grind] could not open storage domain "${domain}": ${reason}. ${effect}`)
       return undefined
     }
   }
@@ -80,11 +65,13 @@ export async function apply(ctx: Context): Promise<void> {
   if (!store) return
   const lecture = await open<LectureStore>(LECTURE_DOMAIN, 'Teaching mode is off.', () => openLectureStore(facility))
   const course = await open(COURSE_DOMAIN, 'New topics cannot be started.', () => openCourseStore(facility, lecture))
-  const activity = await open(ACTIVITY_DOMAIN, 'Daily activity is not recorded.', () => openActivity(facility, (error) => ctx.logger.warn(`[diagnostic-tutor] could not save the daily activity: ${String(error)}`)))
+  const activity = await open(ACTIVITY_DOMAIN, 'Daily activity is not recorded.', () => openActivity(facility, (error) => ctx.logger.warn(`[grind] could not save the daily activity: ${String(error)}`)))
   const study = await open<Study>(STUDY_DOMAIN_NAME, 'Plugin loaded inert.', () => openStudy(facility, {
     tutor: store, lecture, course, activity, running,
-    stop: (sessionId) => ctx.get('agents')?.get(sessionId as never)?.cancel({ kind: 'user' }), forget: async (sessionId) => { await recall?.forget(sessionId); await forgetBackup(sessionId) }, carry: async (from, to) => recall?.carry(from, to),
-    onSaveError: (error) => ctx.logger.warn(`[diagnostic-tutor] could not save the learning mode: ${String(error)}`),
+    stop: (sessionId) => ctx.get('agents')?.get(sessionId as never)?.cancel({ kind: 'user' }),
+    forget: async (sessionId) => { await recall?.forget(sessionId); await forgetBackup(sessionId) },
+    carry: async (from, to) => recall?.carry(from, to),
+    onSaveError: (error) => ctx.logger.warn(`[grind] could not save the learning mode: ${String(error)}`),
   }))
   if (!study) return
   const recall: Recall | undefined = await open(RECALL_DOMAIN, 'Daily recall is off.', () => openRecall(facility, { course, topic: (id) => study.topic(id), onAnswer: () => activity?.add('answers') }))
@@ -99,14 +86,12 @@ export async function apply(ctx: Context): Promise<void> {
     onAnswer: (count) => activity?.add('answers', count), title: (id) => study.topic(id)?.title, settled: (...at) => recall?.settled(...at) ?? false,
   }
 
-  for (const watch of [() => watchTurns(ctx, study, desk), () => watchStalls(ctx, (sessionId) => study.active(sessionId) !== undefined)]) ctx.effect(watch)
-  const moving = new MoveIn(ctx, study, running)
-  moving.start()
-  withService(ctx, 'webServer', (target, value) => {
-    const server = value as WebServerLike
-    target.effect(() => registerStudyHttp(server, study, recall, async (workspaceId) => openRoom(ctx, workspaceId, await models.forCourse()), () => moving.settled(), hostUpdates(ctx), models))
-    target.effect(() => registerSoundHttp(ctx, server))
-    target.effect(() => registerHttp(server, {
+  ctx.effect(() => watchTurns(ctx, study, desk))
+  const server = ctx.get('webServer') as WebServerLike | undefined
+  if (server) {
+    ctx.effect(() => registerStudyHttp(server, study, recall, async (_workspaceId) => openRoom(ctx, 'local', await models.forCourse()), async () => {}, undefined, models))
+    ctx.effect(() => registerSoundHttp(ctx, server))
+    ctx.effect(() => registerHttp(server, {
       store,
       tutorRunning: running,
       prompt: (sessionId, text) => {
@@ -114,23 +99,18 @@ export async function apply(ctx: Context): Promise<void> {
         return sessionId ? study.during(sessionId, 'review', go) : go()
       },
     }))
-    if (lecture) target.effect(() => registerLectureHttp(ctx, server, { store: lecture, pictures, running, study, desk, efforts, course: side, onStudied: (what) => activity?.add(what) }))
-    if (side) target.effect(() => registerCourseHttp(ctx, server, side))
-    ctx.logger.debug(`[diagnostic-tutor] HTTP API mounted at ${API_PREFIX}`)
-  })
+    if (lecture) ctx.effect(() => registerLectureHttp(ctx, server, { store: lecture, pictures, running, study, desk, efforts, course: side, onStudied: (what: any) => activity?.add(what) }))
+    if (side) ctx.effect(() => registerCourseHttp(ctx, server, side))
+    ctx.logger.debug(`[grind] HTTP API mounted at ${API_PREFIX}`)
+  }
 
-  withService(ctx, 'systemPrompt', (target, value) => {
-    const systemPrompt = value as SystemPromptLike
-    target.effect(() => registerTutorPrompt(systemPrompt, store, reviewing))
-    if (lecture) target.effect(() => registerLecturePrompt(systemPrompt, lecture, teaching))
-    if (side) target.effect(() => mountCoursePrompt(value, side))
-    ctx.logger.debug('[diagnostic-tutor] systemPrompt section/context registered')
-  })
+  const systemPrompt = ctx.get('systemPrompt') as SystemPromptLike | undefined
+  if (systemPrompt) {
+    ctx.effect(() => registerTutorPrompt(systemPrompt, store, reviewing))
+    if (lecture) ctx.effect(() => registerLecturePrompt(systemPrompt, lecture, teaching))
+    if (side) ctx.effect(() => mountCoursePrompt(systemPrompt as SystemPrompt, side))
+  }
 
-  mountBoardSignal(ctx)
-  mountLectureSignal(ctx)
-
-  // 入队时绑定题目，pre-step 中等待作答写入
   ctx.effect(() => attachAnswerCapture(ctx, store, reviewing))
 
   const registry = createTutorRegistry(ctx, store, reviewing)
@@ -138,12 +118,12 @@ export async function apply(ctx: Context): Promise<void> {
   if (side) ctx.effect(() => tools.include(courseTools(ctx, side)))
   ctx.effect(() => {
     const disposeRegistry = tools.include(registry)
-    const disposeAskGuard = tools.guard?.(({ name, agent }) => (name === 'ask_user_question' && agent !== undefined ? ASK_INSTEAD[study.active(String(agent.id)) ?? 'teach'] : undefined))
+    const disposeAskGuard = tools.guard(({ name, agent }) => (name === 'ask_user_question' && agent !== undefined ? ASK_INSTEAD[study.active(String(agent.id)) ?? 'teach'] : undefined))
     return () => {
-      disposeAskGuard?.()
+      disposeAskGuard()
       disposeRegistry()
     }
   })
 
-  ctx.logger.debug(`[diagnostic-tutor] v2 ready — domain "${store.name}", ${registry.getAll().length} tools registered`)
+  ctx.logger.debug(`[grind] host ready — domain "${store.name}", ${registry.getAll().length} tutor tools registered`)
 }

@@ -1,13 +1,6 @@
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
-import type { ProjectionDefinition, SessionProjectionSummaryExcluded } from '@deepseek-ai/dsh-session-projection'
-import { z } from 'zod'
+import type { Context } from './runtime/context.js'
 
-declare module '@deepseek-ai/dsh-session-projection/types' {
-  interface SessionProjectionMap {
-    dtutor: SessionProjectionSummaryExcluded<number>
-  }
-}
+import { z } from 'zod'
 
 const stateSchema = z.object({ rev: z.number().int(), tutorCalls: z.array(z.string()) })
 type BoardSignal = z.infer<typeof stateSchema>
@@ -17,7 +10,7 @@ export const boardSignal = {
   stateVersion: 1,
   stateSchema,
   init: (): BoardSignal => ({ rev: 0, tutorCalls: [] }),
-  apply(state: BoardSignal, event): BoardSignal {
+  apply(state: BoardSignal, event: any): BoardSignal {
     // rc.5 identifies a tool/result only by call ID. Keep names off the wire.
     if (event.type === 'tool/call' && event.data.name.startsWith('tutor_')) {
       return { ...state, tutorCalls: [...state.tutorCalls, event.data.callId] }
@@ -39,10 +32,6 @@ export const boardSignal = {
     viewSchema: z.number().int(),
     view: (state: BoardSignal) => state.rev,
   },
-} satisfies ProjectionDefinition<'dtutor', BoardSignal>
-
-export function mountBoardSignal(ctx: Context): void {
-  ctx.inject(['sessionProjections'], async scope => {
-    await scope.sessionProjections.register(boardSignal)
-  })
 }
+
+export function mountBoardSignal(ctx: Context): void { void ctx }

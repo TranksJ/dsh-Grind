@@ -17,7 +17,6 @@ import { PASSING } from '../cloud-voice.js'
 import { chosenVoice, silentVoice, wakeVoice, warmVoices } from '../voice.js'
 import type { Voice } from '../voice.js'
 import { Icon } from '../../ui/icons.js'
-import { visibleTrial } from '../experiment/frame.js'
 import { Board } from './board.js'
 import { Controls } from './controls.js'
 import { useEfforts } from './effort.js'
@@ -208,8 +207,7 @@ export function Stage({ api, signal, prefill, onStarted, onReview, onHome, start
   /** 先记下「已经在问」，回答再快也认得出来。没发成就留在输入框，写好的话还在。 */
   const send = async (text: string, circled?: Circled, known?: boolean, point?: number): Promise<void> => {
     player.asked()
-    const trial = !known ? visibleTrial(root.current, circled?.at) : undefined
-    if (await act(() => trial ? api.question(text, circled, known, point, trial) : api.question(text, circled, known, point))) { setQuestion('sent'); setPen(false) }
+    if (await act(() => api.question(text, circled, known, point))) { setQuestion('sent'); setPen(false) }
     else { player.asked(false); setQuestion('typing') }
   }
   /** 板上的按钮替学习者举手问一句，不用再打开输入框。问的都是记下来过的：猜偏的那张图、小测里答错的题。 */

@@ -1,5 +1,5 @@
 /** 工具参数的两件小事：zod 定义转成宿主的格式，还原被写成字符串的那一层。讲课和课程的工具都用它。 */
-import type { ValueSchemaSpec } from '@deepseek-ai/dsh-tools';
+import type { ValueSchemaSpec } from '../runtime/tools.js';
 import { z } from 'zod';
 /** zod 定义转成宿主认识的参数格式。长度之类的细节宿主格式不带，执行时再用 zod 查一遍。 */
 export declare function toSpec(schema: z.ZodType): ValueSchemaSpec;

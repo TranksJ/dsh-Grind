@@ -9,8 +9,8 @@ export declare function phaseEMF(u: number, phase: number, lag: number): number;
 export declare function sixAt(p: Params, t: number): {
     u: number;
     sector: number;
-    high: 0 | 2 | 1;
-    low: 0 | 2 | 1;
+    high: 0 | 1 | 2;
+    low: 0 | 1 | 2;
     open: number;
     currents: Phases;
     emf: Phases;

@@ -8,8 +8,9 @@
  * - 连着断两次就不再催，还按宿主原来的等，免得把它那几次重试的机会都用完。
  * - 别家的模型不管：有的想的时候什么都不往外发，等几分钟是正常的。
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { GenerateOptions, StreamChunk } from '@deepseek-ai/dsh-llm'
+import type { Context } from './runtime/context.js'
+interface StreamChunk { readonly type: string; readonly reason?: { readonly kind: string; readonly failure?: { readonly message: string; readonly code: string }; readonly [key: string]: unknown }; readonly [key: string]: unknown }
+interface GenerateOptions { readonly sessionId?: unknown; readonly purpose?: unknown; readonly provider: string }
 
 /** 一个字还没来时，最多等多久；写起来以后，中间最多停多久。 */
 export const FIRST_MS = 120_000
@@ -60,7 +61,7 @@ export function watchStalls(ctx: Context, ours: (sessionId: string) => boolean):
     let cut = false
     for await (const chunk of (cuts.get(id) ?? 0) < CUTS ? hurried(source, () => { cut = true }) : source) {
       if (cut) cuts.set(id, (cuts.get(id) ?? 0) + 1)
-      else if (chunk.type === 'finish' && chunk.reason.kind !== 'error') cuts.delete(id)
+      else if (chunk.type === 'finish' && chunk.reason?.kind !== 'error') cuts.delete(id)
       yield chunk
     }
   }

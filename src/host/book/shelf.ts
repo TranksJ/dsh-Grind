@@ -8,8 +8,9 @@
  */
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
+
+import { dataPath } from '../runtime/paths.js'
 
 import type { FoundArticle } from '../../model/book/article.js'
 import { dissect, MOST_PAGES as ARTICLE_LIMIT, sectionsOf } from '../../model/book/dissect.js'
@@ -70,7 +71,7 @@ function recognized(page: BookPage, own: ReadPage): BookPage {
   return { w: side ? page.h : page.w, h: side ? page.w : page.h, lines: own.lines, ...(turn === 0 ? {} : { turn }) }
 }
 const tallOf = ([first]: readonly BookPage[]): number => Math.round((first!.h / first!.w) * 1000) / 1000
-const home = (): string => join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'diagnostic-tutor', 'books')
+const home = (): string => dataPath('books')
 
 export class Books {
   readonly #paged = new Paged({

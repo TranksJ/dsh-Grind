@@ -6,8 +6,8 @@
  * - 红线：不存掌握状态；self-rate 和 choice 题的 solid 分别存成 claimed 和 partial；确认标志只给 HTTP 用。
  */
 import { randomUUID } from 'node:crypto'
-import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+import { defineDomain, domainTable } from './runtime/storage.js'
+import type { Domain, DomainFacility } from './runtime/storage.js'
 
 import {
   blueprintKey, BlueprintSchema, ConceptMapSchema, GoalSchema, INTAKE_FIELDS,

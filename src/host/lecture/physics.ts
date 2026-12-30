@@ -9,7 +9,7 @@ import { subjects } from '../../model/lecture/labs/catalog.js'
 import { selectModels } from '../../model/lecture/physics/choose.js'
 import type { PlanLesson } from '../../model/course/types.js'
 
-export const PHYSICS = `- physics, tune: ready experiments, computed by the program, for many subjects and not only physics (sampling, grammar, algorithms, markets, reactions). The state lists the ones for this lesson with their settings. Each answers one question, printed next to its name. When that is the question the learner has at this line, use it: they watch it happen, and can change the conditions themselves afterwards. When it is not, draw your own; a listed experiment is an offer, not a task.`
+export const PHYSICS = ''
 
 /** 只说明当前题目能用的实验。参数、时刻和讲课工具用的是同一份表。 */
 export function modelLine(name: string): string {

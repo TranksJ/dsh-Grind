@@ -8,10 +8,11 @@
  * 哪一步没成，原来的课都原样能用，下次启动再试。收起来的、删掉的、学习者自己归档过的不搬。
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-import type { Context } from '@deepseek-ai/cordis'
+import { dataPath } from './runtime/paths.js'
+
+import type { Context } from './runtime/context.js'
 
 import { openRoomAt } from './room.js'
 import type { Study } from './study.js'
@@ -31,7 +32,7 @@ const NEEDS = ['sessionController', 'sessionPersistence', 'workspaceRegistry'] a
 /** 主页最多等这么久。没搬完也先给看，旧课照样打得开。 */
 const WAIT_MS = 5000
 
-const folder = (): string => join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'diagnostic-tutor', 'moved')
+const folder = (): string => dataPath('moved')
 const backupOf = (sessionId: string): string => join(folder(), `${sessionId}.json`)
 
 /** 课真的删掉时，搬家时存的备份也不留。 */

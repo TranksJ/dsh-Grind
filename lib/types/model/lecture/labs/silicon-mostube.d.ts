@@ -9,7 +9,7 @@ export declare function probeMos(p: Params, t: number): {
     readonly probe: number;
     readonly factor: number;
     readonly current: number;
-    readonly state: "linear" | "off" | "knee" | "saturation";
+    readonly state: "off" | "linear" | "knee" | "saturation";
     readonly local: number;
     readonly right: number;
     readonly potential: number | null;
@@ -17,6 +17,6 @@ export declare function probeMos(p: Params, t: number): {
     readonly charge: (x: number) => number;
     readonly I: (u: number) => number;
 };
-export declare function modeName(s: ReturnType<typeof probeMos>['state'], zh: boolean): "截止" | "Cutoff" | "饱和区" | "Saturation" | "线性区" | "Linear" | "Pinch-off" | "刚好夹断";
+export declare function modeName(s: ReturnType<typeof probeMos>['state'], zh: boolean): "Cutoff" | "截止" | "饱和区" | "Saturation" | "线性区" | "Linear" | "Pinch-off" | "刚好夹断";
 export declare const mostube: import("./definitions.js").LessonLab;
 //# sourceMappingURL=silicon-mostube.d.ts.map

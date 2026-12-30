@@ -2,7 +2,6 @@
 import type { AskEffortReply } from '../../model/own-model.js'
 import type { Jot, JotChange } from '../../model/lecture/jots.js'
 import type { TrialFrame, Circled, Cursor, Guess, LectureView, Locale, ToldLine } from '../../model/lecture/types.js'
-import { provideArt } from './experiment/art.js'
 import { post, request } from '../request.js'
 import type { EarOffer } from './hear/ear.js'
 import { hostEars } from './hear/host-ear.js'
@@ -35,7 +34,6 @@ const call = (path: string, body?: unknown): Promise<StateReply> =>
   body === undefined ? request<StateReply>(path, undefined, 'lecture') : post<StateReply>(path, body, 'lecture')
 
 export function httpApi(sessionId: string): LectureApi {
-  provideArt({}, async key => (await request<{ data: string }>(`/lab-art?key=${encodeURIComponent(key)}`, undefined, 'lecture')).data)
   return {
     state: () => call(`/state?sessionId=${encodeURIComponent(sessionId)}`),
     start: (input) => call('/start', { sessionId, ...input }),

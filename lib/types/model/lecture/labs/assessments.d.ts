@@ -24,11 +24,11 @@ export declare function pairLanguage(p: Params, t: number): {
     row: readonly [3, 1, 0] | readonly [2, 2, 1] | readonly [0, 1, 4];
     sum: number;
     ps: number[];
-    a: (0 | 2 | 1 | 3 | 4)[];
-    b: (0 | 2 | 1 | 3 | 4)[];
+    a: (0 | 1 | 2 | 3 | 4)[];
+    b: (0 | 1 | 2 | 3 | 4)[];
     parts: number[];
     partial: number;
-    count: 0 | 2 | 1 | 3 | 4;
+    count: 0 | 1 | 2 | 3 | 4;
     conditional: number;
     sim: number;
     size: number;

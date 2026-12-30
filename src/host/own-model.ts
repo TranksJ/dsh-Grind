@@ -6,9 +6,9 @@
  * - 选过的后来用不了，就说用不了，不悄悄换成别的：单独选一个的人，多半就是不想中途换。
  */
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from './runtime/context.js'
+import { dataPath } from './runtime/paths.js'
 
 import { OwnModelSchema } from '../model/own-model.js'
 import type { Effort, ModelChoice, ModelChoices, ModelGroup, OwnModel, ModelPick } from '../model/own-model.js'
@@ -38,7 +38,7 @@ export const soon = <T>(work: Promise<T>, instead: T): Promise<T> => Promise.rac
 export class OwnModels {
   #own: OwnModel | null = null
 
-  constructor(private readonly ctx: Context, readonly dir = join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'diagnostic-tutor')) {}
+  constructor(private readonly ctx: Context, readonly dir = dataPath()) {}
 
   async open(): Promise<this> {
     try { this.#own = OwnModelSchema.parse(JSON.parse(await readFile(join(this.dir, 'model.json'), 'utf8'))) } catch { /* 还没选过 */ }

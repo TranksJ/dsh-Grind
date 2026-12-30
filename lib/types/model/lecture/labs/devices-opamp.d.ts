@@ -29,6 +29,6 @@ export declare const amplifier: (p: Params, t: number) => {
     clipped: boolean;
     edge: boolean;
 };
-export declare function ampRegion(a: ReturnType<typeof amplifier>, zh: boolean): "刚到限值" | "At the limit" | "线性区" | "Linear" | "上限幅" | "Upper clip" | "下限幅" | "Lower clip";
+export declare function ampRegion(a: ReturnType<typeof amplifier>, zh: boolean): "线性区" | "Linear" | "刚到限值" | "At the limit" | "上限幅" | "Upper clip" | "下限幅" | "Lower clip";
 export declare const opamp: import("./definitions.js").LessonLab;
 //# sourceMappingURL=devices-opamp.d.ts.map

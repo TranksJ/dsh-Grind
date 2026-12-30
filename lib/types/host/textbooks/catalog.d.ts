@@ -9,8 +9,8 @@ export declare const catalog: {
     edition: string | null;
     year: number | null;
     language: "zh" | "en";
-    subject: "earth" | "physics" | "math" | "chem" | "bio" | "cs" | "stats";
-    level: "middle" | "high" | "unspecified" | "college" | "advanced";
+    subject: "physics" | "earth" | "math" | "chem" | "bio" | "cs" | "stats";
+    level: "high" | "middle" | "college" | "advanced" | "unspecified";
     audience: [string, string];
     needs: [string, string];
     why: [string, string];
@@ -21,7 +21,7 @@ export declare const catalog: {
     bytes: number | null;
     url: string;
     pdf: string | null;
-    access: "unknown" | "online" | "download" | "buy";
+    access: "unknown" | "download" | "online" | "buy";
     license: string | null;
     evidence: string;
     source: string;
@@ -33,7 +33,7 @@ export declare const chapterCard: (book: Title, topic: string | undefined) => Ti
 export declare function topicOf(text: string): string | undefined;
 export declare function wantsBooks(course: Course): boolean;
 export declare function profile(course: Course): {
-    level: "middle" | "high" | "college" | "advanced";
+    level: "high" | "middle" | "college" | "advanced";
     pace: "exam" | "depth" | "start" | "quick" | "practice";
     language: import("../../model/lecture/types.js").Locale;
     first: boolean;

@@ -1,7 +1,7 @@
 import type { Element } from '../../model/lecture/elements.js';
 import type { LectureView, Step } from '../../model/lecture/types.js';
 import type { PlanLesson } from '../../model/course/types.js';
-export declare const PHYSICS = "- physics, tune: ready experiments, computed by the program, for many subjects and not only physics (sampling, grammar, algorithms, markets, reactions). The state lists the ones for this lesson with their settings. Each answers one question, printed next to its name. When that is the question the learner has at this line, use it: they watch it happen, and can change the conditions themselves afterwards. When it is not, draw your own; a listed experiment is an offer, not a task.";
+export declare const PHYSICS = "";
 /** 只说明当前题目能用的实验。参数、时刻和讲课工具用的是同一份表。 */
 export declare function modelLine(name: string): string;
 /** 课程名只消歧。点选与插话都用原上下文，不把学生原文拼进提示。 */

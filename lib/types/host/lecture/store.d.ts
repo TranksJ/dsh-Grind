@@ -1,4 +1,4 @@
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain';
+import type { Domain, DomainFacility } from '../runtime/storage.js';
 import type { Jot, JotChange } from '../../model/lecture/jots.js';
 import type { Circled, Cursor, Guess, HeardBack, Lecture, LectureView, Locale, Segment, Step, ToldLine } from '../../model/lecture/types.js';
 export declare const DOMAIN_NAME = "wblecture";
@@ -8,9 +8,9 @@ declare const domainDef: {
     layout: "per-record";
     invalidRecords: "backup-and-skip";
     tables: {
-        lectures: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, Lecture>;
-        segments: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, Segment>;
-        jots: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        lectures: import("../runtime/storage.js").DomainTableSpec<string, Lecture>;
+        segments: import("../runtime/storage.js").DomainTableSpec<string, Segment>;
+        jots: import("../runtime/storage.js").DomainTableSpec<string, {
             sessionId: string;
             jots: ({
                 dots: number[];

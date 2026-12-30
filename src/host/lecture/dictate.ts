@@ -7,7 +7,7 @@
  * - 声音只在内存里过一下，不写进文件和日志。账号的办法和配音一样，见 `speech.ts`。
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '../runtime/context.js'
 
 import type { WebServerLike } from '../http.js'
 import { guarded } from '../trust-fence.js'

@@ -9,7 +9,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '../runtime/context.js'
 import { z } from 'zod'
 
 import { lessonKey, splitKey } from '../../model/course/types.js'

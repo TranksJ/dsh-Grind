@@ -1,10 +1,5 @@
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context } from './runtime/context.js';
 import { z } from 'zod';
-declare module '@deepseek-ai/dsh-session-projection/types' {
-    interface SessionProjectionMap {
-        dtutor: SessionProjectionSummaryExcluded<number>;
-    }
-}
 declare const stateSchema: z.ZodObject<{
     rev: z.ZodNumber;
     tutorCalls: z.ZodArray<z.ZodString>;
@@ -18,9 +13,9 @@ export declare const boardSignal: {
         tutorCalls: z.ZodArray<z.ZodString>;
     }, z.core.$strip>;
     init: () => BoardSignal;
-    apply(state: BoardSignal, event: import("@deepseek-ai/dsh-session").SessionEvent): BoardSignal;
+    apply(state: BoardSignal, event: any): BoardSignal;
     wire: {
-        summary: false;
+        summary: boolean;
         viewSchema: z.ZodNumber;
         view: (state: BoardSignal) => number;
     };

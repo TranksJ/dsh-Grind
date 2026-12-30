@@ -1,4 +1,4 @@
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain';
+import type { Domain, DomainFacility } from './runtime/storage.js';
 import type { ActivityDay } from '../model/study.js';
 export declare const ACTIVITY_DOMAIN = "dtdays";
 declare const domainDef: {
@@ -7,7 +7,7 @@ declare const domainDef: {
     layout: "per-record";
     invalidRecords: "backup-and-skip";
     tables: {
-        days: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        days: import("./runtime/storage.js").DomainTableSpec<string, {
             v: 1;
             date: string;
             steps: number;

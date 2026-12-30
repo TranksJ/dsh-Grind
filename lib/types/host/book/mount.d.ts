@@ -1,4 +1,4 @@
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context } from '../runtime/context.js';
 import type { CheckInput } from '../../model/lecture/check.js';
 import type { Element } from '../../model/lecture/check.js';
 import type { Step } from '../../model/lecture/types.js';

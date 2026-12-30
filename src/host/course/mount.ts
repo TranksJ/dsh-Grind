@@ -1,6 +1,6 @@
 /** 把课程的接口、提示词和工具接到宿主上。入口文件只管开存储、定模式。 */
-import type { Context } from '@deepseek-ai/cordis'
-import type { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
+import type { Context } from '../runtime/context.js'
+import type { SystemPrompt } from '../runtime/prompt.js'
 
 import { isWalk } from '../../model/course/gauge.js'
 import { lessonKey, splitKey, waysOf } from '../../model/course/types.js'
@@ -44,7 +44,7 @@ export interface CourseSide {
 
 export function registerCourseHttp(ctx: Context, server: WebServerLike, side: CourseSide): () => void {
   // 教材查询需要先删掉原话。预设里的通用联网工具会附上原问题，开课时不要让导师另搜。
-  const stop = ctx.get('tools')?.guard?.(({ name, agent }) => {
+  const stop = ctx.get('tools')?.guard?.(({ name, agent }: { name: string; agent?: { id: string } }) => {
     if (!agent || (name !== 'web_search' && name !== 'web_fetch')) return
     if (!side.active(String(agent.id))) return
     const course = side.store.view(String(agent.id))?.course

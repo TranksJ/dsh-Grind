@@ -7,10 +7,10 @@
  * - 两处都设 `interpolate: false`，防止学习者原话里的 `{{...}}` 触发模板报错。
  * - `followup` 使用插件自有 `source.kind = 'diagnostic-tutor'`，不会被 `capture.ts` 误捕获。
  */
-import type { Context } from '@deepseek-ai/cordis'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
-import type {} from '@deepseek-ai/dsh-agent'
+import type { Context } from '../runtime/context.js'
+import { createUserMessage } from '../runtime/llm.js'
+import type { SystemPrompt } from '../runtime/prompt.js'
+
 
 import { formatContextSummary } from '../../model/derive.js'
 import type { PromptResult } from '../http.js'
@@ -20,12 +20,6 @@ import { TUTOR_PROTOCOL } from './protocol.js'
 export const PLUGIN_SOURCE = 'diagnostic-tutor'
 export const TUTOR_SECTION_NAME = 'diagnostic-tutor:protocol'
 export const TUTOR_CONTEXT_NAME = 'diagnostic-tutor:state'
-
-declare module '@deepseek-ai/dsh-llm/types' {
-  interface MessageSourceMap {
-    'diagnostic-tutor': { readonly kind: 'diagnostic-tutor' }
-  }
-}
 
 export type SystemPromptLike = Pick<SystemPrompt, 'section' | 'context'>
 

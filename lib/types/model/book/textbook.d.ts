@@ -11,8 +11,8 @@ export declare const Textbook: z.ZodObject<{
         en: "en";
     }>;
     subject: z.ZodEnum<{
-        earth: "earth";
         physics: "physics";
+        earth: "earth";
         math: "math";
         chem: "chem";
         bio: "bio";
@@ -20,11 +20,11 @@ export declare const Textbook: z.ZodObject<{
         stats: "stats";
     }>;
     level: z.ZodEnum<{
-        middle: "middle";
         high: "high";
-        unspecified: "unspecified";
+        middle: "middle";
         college: "college";
         advanced: "advanced";
+        unspecified: "unspecified";
     }>;
     audience: z.ZodTuple<[z.ZodString, z.ZodString], null>;
     needs: z.ZodTuple<[z.ZodString, z.ZodString], null>;
@@ -39,8 +39,8 @@ export declare const Textbook: z.ZodObject<{
     pdf: z.ZodNullable<z.ZodString>;
     access: z.ZodEnum<{
         unknown: "unknown";
-        online: "online";
         download: "download";
+        online: "online";
         buy: "buy";
     }>;
     license: z.ZodNullable<z.ZodString>;
@@ -65,10 +65,10 @@ export declare const Selection: z.ZodObject<{
     }, z.core.$strip>>>;
     step: z.ZodEnum<{
         find: "find";
-        skip: "skip";
-        use: "use";
         own: "own";
         ask: "ask";
+        skip: "skip";
+        use: "use";
     }>;
     cards: z.ZodOptional<z.ZodArray<z.ZodObject<{
         id: z.ZodString;
@@ -82,8 +82,8 @@ export declare const Selection: z.ZodObject<{
             en: "en";
         }>;
         subject: z.ZodEnum<{
-            earth: "earth";
             physics: "physics";
+            earth: "earth";
             math: "math";
             chem: "chem";
             bio: "bio";
@@ -91,11 +91,11 @@ export declare const Selection: z.ZodObject<{
             stats: "stats";
         }>;
         level: z.ZodEnum<{
-            middle: "middle";
             high: "high";
-            unspecified: "unspecified";
+            middle: "middle";
             college: "college";
             advanced: "advanced";
+            unspecified: "unspecified";
         }>;
         audience: z.ZodTuple<[z.ZodString, z.ZodString], null>;
         needs: z.ZodTuple<[z.ZodString, z.ZodString], null>;
@@ -110,8 +110,8 @@ export declare const Selection: z.ZodObject<{
         pdf: z.ZodNullable<z.ZodString>;
         access: z.ZodEnum<{
             unknown: "unknown";
-            online: "online";
             download: "download";
+            online: "online";
             buy: "buy";
         }>;
         license: z.ZodNullable<z.ZodString>;
@@ -123,10 +123,10 @@ export declare const Selection: z.ZodObject<{
     read: z.ZodOptional<z.ZodArray<z.ZodString>>;
     search: z.ZodOptional<z.ZodEnum<{
         done: "done";
-        empty: "empty";
-        pending: "pending";
         failed: "failed";
+        pending: "pending";
         unavailable: "unavailable";
+        empty: "empty";
     }>>;
     pace: z.ZodOptional<z.ZodEnum<{
         exam: "exam";

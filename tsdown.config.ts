@@ -42,15 +42,6 @@ const sharedCredits = [
   'React, React DOM and Scheduler', readFileSync('node_modules/react/LICENSE', 'utf8'),
 ].join('\n')
 
-/** Seed words of the web module table (`apps/web`'s PLATFORM_MODULES). */
-const CLIENT_EXTERNALS = [
-  'react',
-  'react/jsx-runtime',
-  'react-dom',
-  'react-dom/client',
-  '@deepseek-ai/cordis',
-]
-
 /** 存成文件的课只带讲课时用得到的三张小头像、五张反应和方框里的小图。封面由界面挑好那一张一起放进去，别的画不带，文件才不会太大。 */
 const onlyFaces = {
   name: 'only-faces',
@@ -73,27 +64,7 @@ const noCanvas = {
 }
 
 export default defineConfig([
-  {
-    entry: { client: 'src/client/index.tsx' },
-    outDir: 'lib',
-    format: 'cjs',
-    platform: 'browser',
-    dts: false,
-    sourcemap: true,
-    minify: true,
-    clean: false,
-    define: { __GRIND_VERSION__: JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).version) },
-    loader: { '.webp': 'dataurl', '.woff2': 'dataurl' },
-    // `deps.neverBundle` is the current spelling of the old `external` option.
-    deps: { neverBundle: CLIENT_EXTERNALS, alwaysBundle: ['katex'] },
-    outputOptions: {
-      entryFileNames: 'client.js',
-      banner: "window.__ModuleLoader__.load({ id: 'dsh-grind', factory: (require) => {",
-      footer: 'return module.exports; } });',
-      intro: 'var module = { exports: {} }; var exports = module.exports;',
-    },
-  },
-  // 存成文件的课用的播放器：不依赖 DSH，连 React 也带在里面，由 `host/lecture/share.ts` 放进网页里。
+  // 存成文件的课用的播放器：不依赖外部服务，连 React 也带在里面，由 `host/lecture/share.ts` 放进网页里。
   {
     entry: { share: 'src/client/share/index.tsx' },
     outDir: 'lib',
@@ -116,6 +87,21 @@ export default defineConfig([
       { from: 'src/host/web/guide-LICENSE', to: 'lib', rename: 'csdiy.LICENSE' },
     ],
     outputOptions: { entryFileNames: 'share.js', banner: '/*!\n' + sharedCredits.replaceAll('*/', '* /') + '\n*/' },
+  },
+  // 独立版本的网页前端：React 一起打包进一个 app.js，由 lib/host/standalone.js 在 /app.js 提供。
+  {
+    entry: { app: 'src/client/standalone/main.tsx' },
+    outDir: 'lib',
+    format: 'iife',
+    platform: 'browser',
+    dts: false,
+    sourcemap: false,
+    minify: true,
+    clean: false,
+    define: { 'process.env.NODE_ENV': '"production"', __GRIND_VERSION__: JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).version) },
+    loader: { '.webp': 'dataurl', '.woff2': 'dataurl' },
+    deps: { alwaysBundle: [/./] },
+    outputOptions: { entryFileNames: 'app.js' },
   },
   // 读 PDF 的进程，由 `host/book/read.ts` 打开。取文字，也拿扫描页上的图；`wasm` 里是解黑白扫描件和 JPEG 2000 用的。
   {

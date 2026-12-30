@@ -257,7 +257,6 @@ export function PaperPicker({ want = false, textbook = false, topic = '', web = 
       {papers.length > 0 && <ul ref={list}>{papers.map((paper) => <PaperCard textbook={textbook} key={paper.key} paper={paper} lax={lax} last={paper.key === exams.at(-1)?.key || paper.key === articles.at(-1)?.key} lead={paper.key === waiting} />)}</ul>}
       {pending && <FolderPick key={pending.key} folder={pending} left={left} />}
       {total > MUCH && <p className="dt2-papers-note" role="status">{copy.much(total)}</p>}
-      {web && <WebPut topic={topic} start />}
       <div className="dt2-papers-put">
         <input ref={file} type="file" hidden multiple accept={ACCEPT} data-dt2-file="" onChange={(event) => { addFiles([...event.target.files ?? []], copy.photos); event.target.value = '' }} />
         <button type="button" className={want && papers.length === 0 ? 'dt2-btn dt2-btn-accent' : 'dt2-btn dt2-btn-quiet'} data-dt2-action="put-papers" onClick={() => file.current?.click()}><Icon name={want ? 'file' : 'book'} size={18} />{textbook ? copy.putBook : want ? copy.putPaper : copy.put}</button>
@@ -266,9 +265,6 @@ export function PaperPicker({ want = false, textbook = false, topic = '', web = 
         <small>{want && papers.length > 0 ? copy.article.which : papers.length > 0 ? (textbook ? null : copy.stay) : copy.putHint}</small>
       </div>
       {folder && <p className="dt2-papers-note" role="status" data-dt2-folder-note="">{copy.folder(folder.added, folder.left, folder.skipped)}</p>}
-      {!web && <WebPut topic={topic} beside={beside} />}
-      {/* 选教材那一页自己有入口，这里不再放一个 */}
-      {!textbook && <ObsidianPut />}
       {rest.length > 0 && (
         <div className="dt2-papers-kept" role="group" aria-label={copy.before}>
           <small>{copy.before}</small>

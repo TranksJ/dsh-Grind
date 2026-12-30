@@ -8,12 +8,24 @@
  * - 连着断两次就不再催，还按宿主原来的等，免得把它那几次重试的机会都用完。
  * - 别家的模型不管：有的想的时候什么都不往外发，等几分钟是正常的。
  */
-import type { Context } from '@deepseek-ai/cordis';
-import type { StreamChunk } from '@deepseek-ai/dsh-llm';
+import type { Context } from './runtime/context.js';
+interface StreamChunk {
+    readonly type: string;
+    readonly reason?: {
+        readonly kind: string;
+        readonly failure?: {
+            readonly message: string;
+            readonly code: string;
+        };
+        readonly [key: string]: unknown;
+    };
+    readonly [key: string]: unknown;
+}
 /** 一个字还没来时，最多等多久；写起来以后，中间最多停多久。 */
 export declare const FIRST_MS = 120000;
 export declare const BETWEEN_MS = 60000;
 export declare function hurried(source: AsyncIterable<StreamChunk>, onCut: () => void): AsyncIterable<StreamChunk>;
 /** `ours`：这个对话正上着课。 */
 export declare function watchStalls(ctx: Context, ours: (sessionId: string) => boolean): () => void;
+export {};
 //# sourceMappingURL=stall.d.ts.map

@@ -4,8 +4,8 @@
  * - 学习者讲完、导师还没听完的那一会儿才有，平时看不到。
  * - 学习者说的话由程序保管，导师只能指着说，改不了；抄错了字、指了板上没有的东西就退回。连着两次不对，第三次丢掉对不上的，其余照收。
  */
-import type { Agent } from '@deepseek-ai/dsh-agent';
-import type { ToolDefinition } from '@deepseek-ai/dsh-tools';
+import type { AgentLike as Agent } from '../runtime/tools.js';
+import type { ToolDefinition } from '../runtime/tools.js';
 import type { LectureStore } from './store.js';
 export declare const LISTEN_TOOL = "whiteboard_listen";
 export declare function createListenTool(store: LectureStore, isLinked: (agent: Agent | undefined) => boolean, boardOf: (sessionId: string) => string | undefined, next: (sessionId: string) => string): ToolDefinition;

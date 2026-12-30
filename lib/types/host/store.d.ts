@@ -1,4 +1,4 @@
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain';
+import type { Domain, DomainFacility } from './runtime/storage.js';
 import type { Answer, Blueprint, ConceptMap, Goal, IntakeField, Locale, Probe, SessionLink, Verdict } from '../model/schema.js';
 import type { GoalView } from '../model/derive.js';
 import { type Carried } from './carry.js';
@@ -12,7 +12,7 @@ export declare const dtutorDomain: {
     layout: "per-record";
     invalidRecords: "backup-and-skip";
     tables: {
-        goals: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        goals: import("./runtime/storage.js").DomainTableSpec<string, {
             v: 1;
             id: string;
             text: string;
@@ -53,13 +53,13 @@ export declare const dtutorDomain: {
             diagnosisEndedByLearner: boolean;
             confirmedBlueprintRev?: number | undefined;
         }>;
-        session_links: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        session_links: import("./runtime/storage.js").DomainTableSpec<string, {
             v: 1;
             sessionId: string;
             goalId: string;
             linkedAt: string;
         }>;
-        maps: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        maps: import("./runtime/storage.js").DomainTableSpec<string, {
             v: 1;
             goalId: string;
             rev: number;
@@ -75,14 +75,14 @@ export declare const dtutorDomain: {
             }[];
             updatedAt: string;
         }>;
-        probes: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        probes: import("./runtime/storage.js").DomainTableSpec<string, {
             v: 1;
             id: string;
             goalId: string;
             seq: number;
             sessionId: string;
             conceptIds: string[];
-            kind: "compare" | "apply" | "predict" | "explain" | "choice" | "self-rate";
+            kind: "explain" | "apply" | "predict" | "compare" | "choice" | "self-rate";
             question: string;
             intent: string;
             askedAt: string;
@@ -96,14 +96,14 @@ export declare const dtutorDomain: {
                 option?: number | undefined;
             } | undefined;
             judgment?: {
-                verdict: "gap" | "skipped" | "partial" | "solid" | "misconception" | "claimed";
+                verdict: "partial" | "solid" | "gap" | "misconception" | "claimed" | "skipped";
                 reason: string;
                 at: string;
                 misconception?: string | undefined;
                 choiceDowngraded?: true | undefined;
             } | undefined;
         }>;
-        blueprints: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        blueprints: import("./runtime/storage.js").DomainTableSpec<string, {
             v: 1;
             goalId: string;
             rev: number;

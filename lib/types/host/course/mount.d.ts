@@ -1,5 +1,5 @@
 /** 把课程的接口、提示词和工具接到宿主上。入口文件只管开存储、定模式。 */
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context } from '../runtime/context.js';
 import type { BookSide } from '../book/mount.js';
 import type { WebServerLike } from '../http.js';
 import type { Waits, WakeResult } from '../lecture/prompt.js';

@@ -5,9 +5,9 @@
  * - 写错了就退回，说清每一处怎么改；同一会话连着两次改不对，第三次去掉画不出来的动作，不靠画面的话照讲。
  * - 这里不执行模型写的任何代码：动作只有固定几种，画面全部由程序画。
  */
-import type { Context } from '@deepseek-ai/cordis';
-import type { Agent } from '@deepseek-ai/dsh-agent';
-import type { ToolDefinition, ToolRegistry } from '@deepseek-ai/dsh-tools';
+import type { Context } from '../runtime/context.js';
+import type { AgentLike as Agent } from '../runtime/tools.js';
+import type { ToolDefinition, ToolRegistry } from '../runtime/tools.js';
 import type { CheckInput, Element } from '../../model/lecture/check.js';
 import type { LectureView, Step } from '../../model/lecture/types.js';
 import type { AskEfforts } from './effort.js';

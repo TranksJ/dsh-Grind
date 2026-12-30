@@ -1,6 +1,6 @@
 /** 把资料接到课程和白板上：哪门课带着哪几份、要用的页先读到手边、上板的书页写明是哪本书第几页。 */
 import { hostUploadBytes } from './upload.js'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from '../runtime/context.js'
 
 import { clippingKey, partName } from '../../model/book/article.js'
 import type { Clipping } from '../../model/book/article.js'

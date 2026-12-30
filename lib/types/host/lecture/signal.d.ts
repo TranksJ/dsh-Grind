@@ -1,11 +1,6 @@
 /** 对话有动静时推一个数字给界面，界面据此重新读白板，不用一直轮询。 */
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context } from '../runtime/context.js';
 import { z } from 'zod';
-declare module '@deepseek-ai/dsh-session-projection/types' {
-    interface SessionProjectionMap {
-        wblecture: SessionProjectionSummaryExcluded<number>;
-    }
-}
 declare const stateSchema: z.ZodObject<{
     rev: z.ZodNumber;
 }, z.core.$strip>;
@@ -17,9 +12,9 @@ export declare const lectureSignal: {
         rev: z.ZodNumber;
     }, z.core.$strip>;
     init: () => Signal;
-    apply: (state: Signal, event: import("@deepseek-ai/dsh-session").SessionEvent) => Signal;
+    apply: (state: Signal, event: any) => Signal;
     wire: {
-        summary: false;
+        summary: boolean;
         viewSchema: z.ZodNumber;
         view: (state: Signal) => number;
     };

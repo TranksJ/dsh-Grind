@@ -38,7 +38,6 @@ import { FIGURES, isMain, kindsIn, pile, SCALED, SHEETS, some, splitting } from 
 import type { Row } from './piles.js'
 import { PlaneCard } from './plane.js'
 import { PlotCard } from './plot.js'
-import { PhysicsCard } from '../physics/lab.js'
 import { RayCard } from './ray.js'
 import { finishText, JotBar, JotEdges, JotGlass, JotLayer, Paper } from './jots.js'
 import { homeOf, sideways, usePan } from '../jot/pan.js'
@@ -291,7 +290,7 @@ export function Board({ player, view, notice, plain, look = null, onHear, onRepl
       case 'molecule': return <MoleculeCard item={item} player={player} width={width} turn={turnOf(item.beat)} />
       case 'schematic': return <SchematicCard item={item} player={player} turn={turnOf(item.beat)} />
       case 'circuit': return <CircuitCard item={item} player={player} width={width} turn={turnOf(item.beat)} />
-      case 'physics': return <PhysicsCard follow={follow} item={item} player={player} turn={turnOf(item.beat)} playing={view.phase === 'playing'} frozen={!talking && (!!onCircle || view.phase === 'interrupted')} />
+      case 'physics': return null
       case 'ray': return <RayCard item={item} player={player} width={width} turn={turnOf(item.beat)} />
       case 'scene': return <SceneCard item={item} player={player} width={width} free={view.phase !== 'playing'} />
       case 'said': return <p className="dt2-wb-said"><Line text={shownOf(item.action.text)} /></p>

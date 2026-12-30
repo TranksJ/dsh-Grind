@@ -1,6 +1,6 @@
 /** 入队时绑定题目，领取后在宿主刷新本步提示词之前写入学习者的回答。 */
-import type { Context } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-agent'
+import type { Context } from './runtime/context.js'
+
 
 import { MAX_ANSWER_LENGTH } from '../model/schema.js'
 import type { DtutorStore } from './store.js'
@@ -30,11 +30,11 @@ export function attachAnswerCapture(
   const inbox = new Map<string, Map<string, string | null>>()
   const awaitingTurnEnd = new Set<string>()
 
-  const events = ctx.on('session/event', (session, event) => {
+  const events = ctx.on('session/event', (session: any, event: any) => {
     const id = String(session.id)
     switch (event.type) {
       case 'agent/inbox/spliced': {
-        const users = event.data.inserted.filter(message => message.source.kind === 'user')
+        const users = event.data.inserted.filter((message: any) => message.source.kind === 'user')
         if (!users.length) break
         const view = isActive(id) ? store.goalViewForSession(id) : undefined
         const pendingId = view?.phase === 'diagnosing' ? view.pendingProbe?.id ?? null : null

@@ -1,4 +1,4 @@
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain';
+import type { Domain, DomainFacility } from './runtime/storage.js';
 import type { RecallReply, RecallView } from '../model/recall.js';
 import type { StudyTopic } from '../model/study.js';
 import type { CourseStore } from './course/store.js';
@@ -10,7 +10,7 @@ declare const domainDef: {
     layout: "per-record";
     invalidRecords: "backup-and-skip";
     tables: {
-        cards: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        cards: import("./runtime/storage.js").DomainTableSpec<string, {
             v: 1;
             id: string;
             sessionId: string;

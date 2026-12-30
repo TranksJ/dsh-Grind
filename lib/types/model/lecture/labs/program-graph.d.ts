@@ -4,8 +4,8 @@ import type { Params } from './lab-kit.js';
 export declare const vertices: string[];
 export declare const namePath: (ids: number[]) => string;
 export declare function edges(p: Params): {
-    u: 0 | 2 | 1;
-    v: 2 | 1 | 3;
+    u: 0 | 1 | 2;
+    v: 1 | 2 | 3;
     key: string;
     weight: number;
     id: number;

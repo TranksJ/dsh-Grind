@@ -1,7 +1,7 @@
 /** 课程和小测的存储。写操作排队执行，不会互相覆盖；能不能写都在这里查。 */
 import { randomUUID } from 'node:crypto'
-import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain'
+import { defineDomain, domainTable } from '../runtime/storage.js'
+import type { Domain, DomainFacility } from '../runtime/storage.js'
 
 import { addLessons } from '../../model/course/add.js'
 import { courseView, requestedQuiz } from '../../model/course/guide.js'

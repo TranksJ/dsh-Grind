@@ -41,7 +41,7 @@ export declare function race(p: Params, t: number): {
         op: number;
         who: number;
     }[];
-    proposed: (0 | 1)[];
+    proposed: (1 | 0)[];
     order: number[];
     local: (number | null)[];
     last: {

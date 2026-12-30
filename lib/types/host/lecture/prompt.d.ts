@@ -1,16 +1,9 @@
 /** 只在正上着课的会话里加讲课协议和当前进度；叫醒导师也在这里。 */
-import type { Context } from '@deepseek-ai/cordis';
-import type { SystemPrompt } from '@deepseek-ai/dsh-system-prompt';
+import type { Context } from '../runtime/context.js';
+import type { SystemPrompt } from '../runtime/prompt.js';
 import type { Desk, Waits } from './desk.js';
 import type { AskEfforts } from './effort.js';
 import type { LectureStore } from './store.js';
-declare module '@deepseek-ai/dsh-llm/types' {
-    interface MessageSourceMap {
-        'whiteboard-lecture': {
-            readonly kind: 'whiteboard-lecture';
-        };
-    }
-}
 export declare function registerPrompt(systemPrompt: Pick<SystemPrompt, 'section' | 'context'>, store: LectureStore, isActive?: (sessionId: string) => boolean): () => void;
 export interface WakeResult {
     readonly prompted: boolean;

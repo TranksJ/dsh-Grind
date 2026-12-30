@@ -6,7 +6,7 @@
  * - 更新时这个插件会被停掉再起来，进度放在 `globalThis` 上，新起来的那一份才接得着。
  */
 import { readFileSync } from 'node:fs'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context } from './runtime/context.js'
 import type { UpdatePhase, UpdateView } from '../model/update.js'
 
 const NAME = 'dsh-grind'

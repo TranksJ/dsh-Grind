@@ -1,4 +1,4 @@
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain';
+import type { Domain, DomainFacility } from '../runtime/storage.js';
 import type { LessonEdit, PlanArgs, QuizArgs } from '../../model/course/schema.js';
 import type { CourseExam } from '../../model/book/exam.js';
 import type { SharedCourse } from '../../model/course/shared.js';
@@ -15,8 +15,8 @@ declare const domainDef: {
     layout: "per-record";
     invalidRecords: "backup-and-skip";
     tables: {
-        courses: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, Course>;
-        quizzes: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, Quiz>;
+        courses: import("../runtime/storage.js").DomainTableSpec<string, Course>;
+        quizzes: import("../runtime/storage.js").DomainTableSpec<string, Quiz>;
     };
 };
 export { CourseError } from './guards.js';

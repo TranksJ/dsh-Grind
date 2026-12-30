@@ -1,4 +1,4 @@
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context } from './runtime/context.js';
 import type { UpdatePhase, UpdateView } from '../model/update.js';
 interface Result {
     readonly application?: string;

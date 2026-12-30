@@ -4,9 +4,9 @@
  * - 学习者讲完、导师还没听完的那一会儿才有，平时看不到。
  * - 学习者说的话由程序保管，导师只能指着说，改不了；抄错了字、指了板上没有的东西就退回。连着两次不对，第三次丢掉对不上的，其余照收。
  */
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import { parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
-import type { ParameterSchemaSpec, ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
+import type { AgentLike as Agent } from '../runtime/tools.js'
+import { parameterSchemaSpecToJsonSchema } from '../runtime/tools.js'
+import type { ParameterSchemaSpec, ToolDefinition, ToolRunContext } from '../runtime/tools.js'
 
 import { heardBack, ListenArgsSchema } from '../../model/lecture/listen.js'
 import { countHeard, openRetell } from '../../model/lecture/retell.js'

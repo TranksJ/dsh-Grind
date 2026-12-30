@@ -1,6 +1,6 @@
 import type { Params } from './lab-kit.js';
 import type { Collection } from './definitions.js';
-export declare const truth: (v: boolean, z: boolean) => "T" | "真" | "假" | "F";
+export declare const truth: (v: boolean, z: boolean) => "F" | "T" | "真" | "假";
 export declare function connectives(p: Params, t: number): {
     now: number;
     rows: {

@@ -1,5 +1,5 @@
 /** 只在有课程的会话里加课程协议、讲课协议和当前进度。两份协议一直都给，免得每换一步开头就变，前面的缓存全作废。 */
-import type { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
+import type { SystemPrompt } from '../runtime/prompt.js'
 
 import { courseHint, courseSummary } from '../../model/course/guide.js'
 import { leftBy } from '../../model/course/carry.js'

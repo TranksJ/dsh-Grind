@@ -1,5 +1,5 @@
 /** 把白板讲课的接口接到宿主上。编号带着课号的，是一门课里的一节，导师还是那个对话里的导师。 */
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context } from '../runtime/context.js';
 import type { CourseSide } from '../course/mount.js';
 import type { WebServerLike } from '../http.js';
 import type { Study } from '../study.js';

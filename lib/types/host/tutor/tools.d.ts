@@ -6,8 +6,8 @@
  * - 不是已绑定学习目标的会话调用一律拒绝。
  * - 不提供任何「确认」或直接写掌握状态的工具。
  */
-import type { Context } from '@deepseek-ai/cordis';
-import type { ToolRegistry, ValueSchemaSpec } from '@deepseek-ai/dsh-tools';
+import type { Context } from '../runtime/context.js';
+import type { ToolRegistry, ValueSchemaSpec } from '../runtime/tools.js';
 import { z } from 'zod';
 import type { DtutorStore } from '../store.js';
 /** 把 zod schema 投影成 dsh-tools 的 ValueSchemaSpec；语义约束仍由 zod 校验。 */

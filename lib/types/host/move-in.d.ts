@@ -1,4 +1,4 @@
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context } from './runtime/context.js';
 import type { Study } from './study.js';
 /** 课真的删掉时，搬家时存的备份也不留。 */
 export declare const forgetBackup: (sessionId: string) => Promise<void>;

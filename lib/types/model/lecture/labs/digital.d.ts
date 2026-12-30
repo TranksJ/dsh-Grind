@@ -34,7 +34,7 @@ export declare function clockTrace(p: Params): {
     }[];
     up: number;
     down: number;
-    level: (u: number) => 0 | 1;
+    level: (u: number) => 1 | 0;
 };
 export declare function sampled(p: Params, t: number): {
     d: number;

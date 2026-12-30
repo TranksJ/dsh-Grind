@@ -8,8 +8,9 @@
  */
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
+
+import { dataPath } from '../runtime/paths.js'
 
 import { PICK } from '../../model/lecture/types.js'
 import type { Picture } from '../../model/lecture/types.js'
@@ -75,7 +76,7 @@ export function typeOf(bytes: Buffer): string | null {
   return head.startsWith('RIFF') && head.endsWith('WEBP') ? 'image/webp' : null
 }
 
-const home = (): string => join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'diagnostic-tutor')
+const home = (): string => dataPath()
 
 export class Pictures {
   /** 这次打开以来搜到过的，挑中了才下载。 */

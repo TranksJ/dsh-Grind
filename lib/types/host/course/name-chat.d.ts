@@ -1,4 +1,4 @@
-/** 开课时用学习者写的题目给这个对话起名，左栏里好找。已经有名字的不动；起不了名不影响开课。 */
-import type { Context } from '@deepseek-ai/cordis';
-export declare function nameChat(ctx: Context, sessionId: string, topic: string): void;
+/** 独立版没有宿主会话标题服务：主题名已经在 Study 记录里，这里不再另起名字。 */
+import type { Context } from '../runtime/context.js';
+export declare function nameChat(_ctx: Context, _sessionId: string, _topic: string): void;
 //# sourceMappingURL=name-chat.d.ts.map

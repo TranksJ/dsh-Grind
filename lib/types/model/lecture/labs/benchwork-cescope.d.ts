@@ -11,7 +11,7 @@ export declare function scope(p: Params, t: number): {
     cap: number;
     knee: number;
     demand: number;
-    region: "active" | "off" | "edge" | "sat";
+    region: "edge" | "off" | "active" | "sat";
     ic: number;
     vce: number;
     ie: number;

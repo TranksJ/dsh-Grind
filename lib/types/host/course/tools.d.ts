@@ -5,9 +5,9 @@
  * - 只给正在上课程的会话。没有「替学习者确认路线」的工具。
  * - 每次返回都带上 `next`，导师照着做就行。
  */
-import type { Context } from '@deepseek-ai/cordis';
-import type { Agent } from '@deepseek-ai/dsh-agent';
-import type { ToolDefinition, ToolRegistry } from '@deepseek-ai/dsh-tools';
+import type { Context } from '../runtime/context.js';
+import type { AgentLike as Agent } from '../runtime/tools.js';
+import type { ToolDefinition, ToolRegistry } from '../runtime/tools.js';
 import type { Books } from '../book/shelf.js';
 import type { CourseStore } from './store.js';
 export declare function createCourseTools(store: CourseStore, isLinked: (agent: Agent | undefined) => boolean, hintOf: (sessionId: string) => string, books?: Books): ToolDefinition[];

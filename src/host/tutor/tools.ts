@@ -6,17 +6,17 @@
  * - 不是已绑定学习目标的会话调用一律拒绝。
  * - 不提供任何「确认」或直接写掌握状态的工具。
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import { defineTool, parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
+import type { Context } from '../runtime/context.js'
+import type { AgentLike as Agent } from '../runtime/tools.js'
+import type { AgentLike as ScopeKey } from '../runtime/tools.js'
+import { defineTool, parameterSchemaSpecToJsonSchema } from '../runtime/tools.js'
 import type {
   ParameterSchemaSpec,
   ToolDefinition,
   ToolRegistry,
   ToolRunContext,
   ValueSchemaSpec,
-} from '@deepseek-ai/dsh-tools'
+} from '../runtime/tools.js'
 import { z } from 'zod'
 
 import {

@@ -5,11 +5,11 @@
  * - 只给正在上课程的会话。没有「替学习者确认路线」的工具。
  * - 每次返回都带上 `next`，导师照着做就行。
  */
-import type { Context } from '@deepseek-ai/cordis'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ScopeKey } from '@deepseek-ai/dsh-scope'
-import { parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
-import type { ParameterSchemaSpec, ToolDefinition, ToolRegistry, ToolRunContext } from '@deepseek-ai/dsh-tools'
+import type { Context } from '../runtime/context.js'
+import type { AgentLike as Agent } from '../runtime/tools.js'
+import type { AgentLike as ScopeKey } from '../runtime/tools.js'
+import { parameterSchemaSpecToJsonSchema } from '../runtime/tools.js'
+import type { ParameterSchemaSpec, ToolDefinition, ToolRegistry, ToolRunContext } from '../runtime/tools.js'
 import type { z } from 'zod'
 
 import { pilesOf } from '../../model/book/exam.js'

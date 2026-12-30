@@ -1,4 +1,4 @@
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context } from '../runtime/context.js';
 import type { WebServerLike } from '../http.js';
 import { guarded } from '../trust-fence.js';
 import type { Keys } from './speech.js';

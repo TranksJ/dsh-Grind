@@ -1,8 +1,8 @@
 /** 找图片的工具 `whiteboard_pictures`，和界面读图片、开关找图用的接口。 */
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import type { Agent } from '@deepseek-ai/dsh-agent'
-import type { ToolDefinition, ToolRunContext } from '@deepseek-ai/dsh-tools'
-import { parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
+import type { AgentLike as Agent } from '../runtime/tools.js'
+import type { ToolDefinition, ToolRunContext } from '../runtime/tools.js'
+import { parameterSchemaSpecToJsonSchema } from '../runtime/tools.js'
 import { z } from 'zod'
 
 import type { WebServerLike } from '../http.js'

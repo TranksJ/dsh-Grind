@@ -8,7 +8,7 @@ import { useLocale } from '../text.js'
 import { Icon } from '../ui/icons.js'
 import { CheerFigure } from '../ui/tutor.js'
 import { quoteOf } from './quotes.js'
-import { Releases, serial } from './releases.js'
+import { serial } from './releases.js'
 import { loadActivity, useStudy } from './state.js'
 import { useStudyText } from './text.js'
 
@@ -109,7 +109,6 @@ export function Today({ now = new Date() }: { readonly now?: Date }): ReactNode 
           <Fact label={copy.firstTime} big={since === 0 ? copy.firstToday : String(since)} unit={since === 0 ? '' : copy.daysAgoUnit} note={first === null || since === 0 ? copy.firstTodayNote : copy.firstNote(short(first))} />
           <Fact label={copy.thisWeek} big={String(week)} unit={copy.daysUnit} note={copy.thisWeekNote(steps, answers)} />
         </div>
-        <Releases today={today} />
       </div>
     </section>
   )

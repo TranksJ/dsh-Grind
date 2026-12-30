@@ -1,4 +1,4 @@
-import type { Domain, DomainFacility } from '@deepseek-ai/dsh-storage-domain';
+import type { Domain, DomainFacility } from './runtime/storage.js';
 import type { ActivityDay, Arrange, StudyMode, StudyTopic } from '../model/study.js';
 import type { Carried } from './carry.js';
 import type { Activity } from './activity.js';
@@ -16,7 +16,7 @@ declare const studyDomain: {
     layout: "per-record";
     invalidRecords: "backup-and-skip";
     tables: {
-        sessions: import("@deepseek-ai/dsh-storage-domain").DomainTableSpec<string, {
+        sessions: import("./runtime/storage.js").DomainTableSpec<string, {
             v: 1;
             sessionId: string;
             mode: "review" | "course" | "teach";

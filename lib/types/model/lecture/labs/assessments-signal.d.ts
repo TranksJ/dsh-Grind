@@ -15,7 +15,7 @@ export declare function overlap(a: Rect, b: Rect): {
     union: number;
     iou: number;
 };
-export declare const iouOrder: (iou: number, cut: number) => 0 | 1 | -1;
+export declare const iouOrder: (iou: number, cut: number) => 1 | -1 | 0;
 export declare const reference: Rect;
 export declare function proposals(p: Params, t: number): {
     boxes: {
