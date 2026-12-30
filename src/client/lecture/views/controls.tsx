@@ -4,15 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 
 import { AnswerRow } from '../../ui/answer.js'
 import { Icon } from '../../ui/icons.js'
-import { GlassSwitch } from '../../ui/glass.js'
-import { PlainSwitch } from '../../ui/plain.js'
 import { TutorFace, TutorReaction } from '../../ui/tutor.js'
 import type { Locale, Segment } from '../../../model/lecture/types.js'
 import type { LecturePlayer, PlayerView } from '../player.js'
 import { BREATH_MS } from '../playing.js'
 import { CMU, localFonts, setBoardPrefs, SIZES, SYSTEM, TRYING, useBoardPrefs } from '../prefs.js'
 import { Line, LineWithTerms, termPattern } from '../../ui/words.js'
-import { useLocale, useText } from '../text.js'
+import { useText } from '../text.js'
 import { setPicturesOn, usePicturesOn } from '../pictures.js'
 import { CircleCaption, CirclePanel } from './circle.js'
 import type { PenState } from './circle.js'
@@ -110,7 +108,6 @@ function Photos(): ReactNode {
 export function Tune({ player, view, listen, locale, onListen, shared = false, tune }: Pick<ControlsProps, 'player' | 'view' | 'listen' | 'locale' | 'onListen' | 'shared' | 'tune'>): ReactNode {
   const copy = useText()
   const [open, setOpen] = useState(false)
-  const look = useLocale()
   const { trying } = useBoardPrefs()
   const root = useRef<HTMLDivElement | null>(null)
   useEffect(() => {
@@ -146,8 +143,6 @@ export function Tune({ player, view, listen, locale, onListen, shared = false, t
             </div>
           </div>
           <Type />
-          <div className="dt2-wb-pop-row"><PlainSwitch locale={look} /></div>
-          {!shared && <div className="dt2-wb-pop-row"><GlassSwitch locale={look} /></div>}
           {!shared && <Photos />}
         </div>
       )}

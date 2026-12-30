@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** 听课的快捷键：点一下是下一步，按住是快进；打字和拖滑块时不管。简约模式不出现鲸鱼娘。 */
+/** 听课的快捷键：点一下是下一步，按住是快进；打字和拖滑块时不管。界面固定简约，不出现鲸鱼娘。 */
 import type { ReactNode } from 'react'
 import { act, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -8,7 +8,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import type { LecturePlayer } from '../../src/client/lecture/player.js'
 import { useKeys } from '../../src/client/lecture/views/keys.js'
-import { setPlain } from '../../src/client/ui/plain.js'
 import { ThingArt } from '../../src/client/ui/things.js'
 import { CheerFigure, TutorFace, TutorReaction } from '../../src/client/ui/tutor.js'
 
@@ -36,7 +35,7 @@ function Desk({ blocked = false }: { readonly blocked?: boolean }) {
   return <div ref={root} data-fast={fast ?? undefined} {...press}><p>板书</p><input /><button type="button">按钮</button></div>
 }
 beforeEach(() => { vi.useFakeTimers(); Object.assign(view, { phase: 'playing', rate: 1.25 }) })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); act(() => setPlain(false)) })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks() })
 const wait = (ms: number): void => { act(() => { vi.advanceTimersByTime(ms) }) }
 
 it('点一下右键是下一步，按住是快进，松开恢复原来的语速，不会再跳一步', () => {
@@ -102,10 +101,7 @@ it('按住板书快进；手一挪就是在选字，不快进；按钮上不算'
   down(container.querySelector('button')!); wait(600)
   expect(view.rate).toBe(1.25)
 })
-it('简约模式：头像、反应、立绘都不出现，在想的时候留个点，小图上的鲸鱼盖掉', () => {
+it('固定简约：头像、反应、立绘都不出现，在想的时候留个点，小图上的鲸鱼盖掉', () => {
   const { container } = render(<><TutorFace mood="talk" /><TutorFace mood="think" /><TutorReaction kind="right" /><CheerFigure turn={0} /><svg><ThingArt thing="cpu" x={0} y={0} /><ThingArt thing="sun" x={0} y={0} /></svg></>)
-  expect([container.querySelectorAll('img').length > 3, container.querySelectorAll('path').length]).toEqual([true, 0])
-  act(() => setPlain(true))
   expect([container.querySelectorAll('img').length, container.querySelectorAll('.dt2-thinking').length, container.querySelectorAll('path').length]).toEqual([0, 1, 1])
-  expect(localStorage.getItem('dsh-diagnostic-tutor:plain')).toBe('1')
 })

@@ -8,7 +8,8 @@ import { randomUUID } from 'node:crypto'
 
 import type { AppContext } from './context.js'
 import type { GrindConfig } from './config.js'
-import { loadConfig } from './config.js'
+import { loadConfig, peekConfig } from './config.js'
+import { defaultPickOf, providerOf } from '../../model/providers.js'
 import { createUserMessage, streamChat, LlmHttpError } from './llm.js'
 import type { ChatMessage, IncomingUserMessage, MessageContent } from './llm.js'
 import { dataPath } from './paths.js'
@@ -425,7 +426,7 @@ export class AgentRuntime {
   constructor(readonly ctx: AppContext, readonly prompt: SystemPromptService, readonly tools: ToolsHub, private readonly configLoader: () => Promise<GrindConfig> = loadConfig) {
     this.#defaultModel = async (): Promise<ModelPick> => {
       const config = await this.configLoader()
-      return { provider: 'deepseek', model: config.model }
+      return defaultPickOf(config)
     }
   }
 
@@ -433,6 +434,22 @@ export class AgentRuntime {
     this.#config = await this.configLoader()
     await this.#loadAll()
     return this
+  }
+
+  /** 设置里换了服务商、模型或档位后，让本进程里记着的默认配置跟上。 */
+  async reloadConfig(): Promise<void> {
+    this.#config = await this.configLoader()
+  }
+
+  /** 原来用默认模型开的课，跟着新的设置走；单独选过模型的课不动。 */
+  followDefault(before: ModelPick, after: ModelPick): void {
+    if (before.provider === after.provider && before.model === after.model && before.reasoningEffort === after.reasoningEffort) return
+    for (const agent of this.#agents.values()) {
+      const current = agent.model.current()
+      if (current.provider === before.provider && current.model === before.model && current.reasoningEffort === before.reasoningEffort) {
+        agent.model.select(after)
+      }
+    }
   }
 
   async #loadAll(): Promise<void> {
@@ -449,9 +466,9 @@ export class AgentRuntime {
 
   /** 默认模型是什么（DSH 的 `agentDefaultModel`）。 */
   currentDefault(): ModelPick {
-    const config = this.#config
-    if (config) return { provider: 'deepseek', model: config.model }
-    return { provider: 'deepseek', model: 'deepseek-chat' }
+    const config = peekConfig() ?? this.#config
+    if (config) return defaultPickOf(config)
+    return { provider: providerOf(undefined), model: 'deepseek-chat' }
   }
 
   get(id: string): LocalAgent | undefined {

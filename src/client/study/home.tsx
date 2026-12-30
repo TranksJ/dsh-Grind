@@ -177,8 +177,6 @@ export function Home({ openable = () => true }: { readonly openable?: (sessionId
         {(order !== null || failed) && <Composer first={known.length === 0} over={over} />}
         {/* 只有一门课时上面已经有了；更早的主题没有课程页，要整理只能在这里 */}
         {(known.length > 1 || known.some(({ course, away }) => away || !course) || all.length > known.length) && <Shelf topics={all} />}
-        {/* 画是二次创作，授权要求写上原作者 */}
-        <p className="dt2-home-credit">{copy.artCredit}</p>
       </div>
       <JustRemoved />
     </div>

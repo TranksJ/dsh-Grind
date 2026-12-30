@@ -302,8 +302,7 @@ describe('界面', () => {
     // 正在等回答，不能再点一次
     expect(document.querySelector('[data-dt2-wb-act="why-mine"]')).toBeNull()
   })
-  it('猜完导师露一下面：没猜中就安慰，猜中了就高兴；讲到下一步就收起来', async () => {
-    const face = (): string | undefined => document.querySelector<HTMLElement>('.dt2-wb-turn-note .dt2-react')?.dataset.dt2React
+  it('猜完只留一句差在哪，不再显示导师的反应图', async () => {
     await open()
     await press('[data-dt2-wb-act="try-first"]')
     await key($('.dt2-wb-draw rect'), 'ArrowRight', 20)
@@ -311,17 +310,18 @@ describe('界面', () => {
     await press('[data-dt2-wb-act="pause"]')
     await press('[data-dt2-wb-act="skip"]')
     expect(document.querySelector('.dt2-wb-turn-note')).not.toBeNull()
-    expect(face()).toBeUndefined()
+    expect(document.querySelector('.dt2-wb-turn-note .dt2-react')).toBeNull()
     await press('[data-dt2-wb-act="back"]')
     await settle(60)
-    expect(face()).toBe('miss')
+    expect(document.querySelector('.dt2-wb-turn-note .dt2-react')).toBeNull()
     act(() => root.unmount())
     root = createRoot(document.body.appendChild(document.createElement('div')))
     const even: BarsAction = { ...cups, items: cups.items.map((item) => ({ ...item, value: 48 })) }
     expect(nailed(even, [48, 48, 48])).toBe(true)
     const turn = { waiting: false, live: false, now: true, guess: [48, 48, 48], decide: () => {} }
     await act(async () => { root.render(<TurnNote action={even} turn={turn} label="你猜的" />) })
-    expect(face()).toBe('right')
+    expect(document.querySelector('.dt2-wb-turn-note')).not.toBeNull()
+    expect(document.querySelector('.dt2-wb-turn-note .dt2-react')).toBeNull()
   })
   it('柱子：第一根是给的，后面的没猜之前是问号，也看不到真的；都拖过才能看', async () => {
     await open([step('先看马克杯。'), step('保温杯几乎不散热。', cups), step('讲完了。')])

@@ -4,17 +4,14 @@ import { join, resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { studyText } from '../src/client/study/text.js'
 import { Cover, paletteOf } from '../src/client/ui/cover.js'
-import { TutorFace, TutorReaction } from '../src/client/ui/tutor.js'
-import type { Reaction } from '../src/client/ui/tutor.js'
 
 const ART = resolve(import.meta.dirname, '../src/client/ui/art')
 const files = readdirSync(ART).filter((name) => name.endsWith('.webp'))
 const srcOf = (title: string): string => /src="([^"]+)"/.exec(renderToStaticMarkup(<Cover title={title} />))![1]!
 
 describe('covers', () => {
-  const topics = { biology: '光合作用', hardware: 'CPU 是怎么从内存里取数据的', network: 'HTTP 缓存', math: '导数的直觉', code: 'Python 列表', economy: '供给和需求', history: '罗马共和国', chemistry: '化学键', physics: '为什么天空是蓝的', language: '英语写作', other: '怎么做决定' }
+  const topics = { chinese: '文言文常见虚词', math: '导数的直觉', english: '英语写作', physics: '为什么天空是蓝的', chemistry: '化学键', biology: '光合作用', history: '罗马共和国', geography: '板块运动和地震', politics: '供给和需求', it: 'HTTP 缓存', music: '乐理入门', art: '素描基础', sport: '马拉松训练', other: '怎么做决定' }
 
   it('gives every subject its own picture and falls back to the general one', () => {
     for (const [name, title] of Object.entries(topics)) expect(srcOf(title), title).toContain(`/${name}.webp`)
@@ -29,36 +26,15 @@ describe('covers', () => {
   })
 })
 
-describe('tutor face', () => {
-  const images = (mood: 'calm' | 'talk' | 'think'): string[] => [...renderToStaticMarkup(<TutorFace mood={mood} />).matchAll(/([\w-]+)\.webp/g)].map((match) => match[1]!)
-
-  it('shows one picture at rest and opens the mouth over it while talking', () => {
-    expect(images('calm')).toEqual(['tutor-calm'])
-    expect(images('think')).toEqual(['tutor-think'])
-    expect(images('talk')).toEqual(['tutor-calm', 'tutor-talk'])
-  })
-})
-
-describe('tutor reactions', () => {
-  it('gives each moment its own picture and leaves the words to the text next to it', () => {
-    for (const [kind, file] of Object.entries({ think: 'think', aha: 'aha', right: 'right', miss: 'miss', bye: 'bye' })) {
-      const html = renderToStaticMarkup(<TutorReaction kind={kind as Reaction} />)
-      expect(html).toContain(`react-${file}.webp`)
-      expect(html).toContain('alt=""')
-    }
-  })
-})
-
 describe('art files', () => {
   it('are all used and stay small enough to ship inside client.js', () => {
-    const code = ['cover.tsx', 'tutor.tsx', 'things.tsx', '../study/about.tsx'].map((name) => readFileSync(join(ART, '..', name), 'utf8')).join('')
+    const code = ['cover.tsx', 'things.tsx'].map((name) => readFileSync(join(ART, '..', name), 'utf8')).join('')
     for (const name of files) expect(code, name).toContain(`/art/${name}'`)
     expect(files.reduce((sum, name) => sum + statSync(join(ART, name)).size, 0)).toBeLessThan(2_600_000)
   })
 
-  it('credit both original authors and the licence, in the app and next to the files', () => {
-    for (const text of [studyText('zh').artCredit, studyText('en').artCredit, readFileSync(join(ART, 'README.md'), 'utf8')]) {
-      for (const word of ['上善无形', 'ZipZipPipe', 'CC BY-NC-SA 4.0']) expect(text).toContain(word)
-    }
+  it('credit both original authors and the licence next to the files', () => {
+    const text = readFileSync(join(ART, 'README.md'), 'utf8')
+    for (const word of ['上善无形', 'ZipZipPipe', 'CC BY-NC-SA 4.0']) expect(text).toContain(word)
   })
 })

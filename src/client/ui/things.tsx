@@ -25,11 +25,10 @@ import cloud from './art/thing-cloud.webp'
 import tree from './art/thing-tree.webp'
 import sun from './art/thing-sun.webp'
 import torch from './art/thing-torch.webp'
-import { usePlain } from './plain.js'
 
 const ART: Readonly<Record<Exclude<Thing, 'moon'>, string>> = { sun, earth, ground, person, people, astronaut, cpu, ram, lamp, torch, bulb, laptop, phone, server, file, coins, shop, factory, bank, drop, ice, cloud, tree }
 const [WIDE, TALL] = [76, 52]
-/** 图上印着的小鲸鱼在哪、那一块底色是什么。简约模式里照着盖掉。换图时要跟着量。 */
+/** 图上印着的小鲸鱼在哪、那一块底色是什么，照着盖掉。换图时要跟着量。 */
 const WHALES: Partial<Record<Thing, readonly [string, string]>> = {
   astronaut: ['#3952f8', 'M-3.3 14.6h7v5.5h-7z'],
   bank: ['#fafcff', 'M-9.7 7.5h15.8v8.8h-15.8zM1.8 7h7.3v4.7h-7.3z'],
@@ -54,7 +53,7 @@ const WHALES: Partial<Record<Thing, readonly [string, string]>> = {
 
 /** `x` 是正中间，`y` 是上边。月亮由程序画，亮的一半一定朝着光来的方向，`light` 是那个方向的度数。 */
 export function ThingArt({ thing, x, y, light = 0 }: { readonly thing: Thing; readonly x: number; readonly y: number; readonly light?: number | undefined }): ReactNode {
-  const whale = usePlain() ? WHALES[thing] : undefined
+  const whale = WHALES[thing]
   if (thing !== 'moon') {
     const art = <image data-dt2-thing={thing} aria-hidden="true" href={ART[thing]} x={x - WIDE / 2} y={y} width={WIDE} height={TALL} />
     return whale ? <>{art}<path aria-hidden="true" transform={`translate(${x} ${y})`} fill={whale[0]} d={whale[1]} /></> : art

@@ -1,6 +1,5 @@
 import {useState} from 'react'
 import earth from '../../ui/art/thing-earth.webp'
-import { usePlain } from '../../ui/plain.js'
 import {kepler,orbital,tau} from '../../../model/lecture/labs/rigid-frame.js'
 import {Drag,Guide,Skin,Tag,amber,blue,ink,muted,paper,seq,spot,teal,type SceneProps} from './paper.js'
 import {clean} from './plot-paper.js'
@@ -27,13 +26,12 @@ type Frame=ReturnType<typeof projection>
 
 function Primary({u,y,r,zh}:{u:number;y:number;r:number;zh:boolean}){
   const [failed,fail]=useState(false)
-  const plain=usePlain()
   const size=Math.min(40,r*.75)
   return <g transform={`translate(${u} ${y})`} {...spot('focus',zh?'中心天体位于焦点 F':'Primary at focus F')}>
     {size>10&&(!failed?
       <image href={earth} x={-size/2} y={-size/2} width={size} height={size} aria-hidden onError={()=>fail(true)}/>:
       <circle r={size/2} fill={blue} stroke={paper} strokeWidth={2}/>)}
-    {plain&&size>10&&!failed&&<rect x={size*.02} y={-size*.14} width={size*.4} height={size*.21} fill="#4360fd"/>}
+    {size>10&&!failed&&<rect x={size*.02} y={-size*.14} width={size*.4} height={size*.21} fill="#4360fd"/>}
     <circle r={3} fill={ink} stroke={paper} strokeWidth={1.4}/>
     <Tag x={-size/2-10} y={6} size={17} strong>F</Tag>
   </g>

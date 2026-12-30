@@ -4,7 +4,9 @@
  */
 import { randomUUID } from 'node:crypto'
 
-import { loadConfig } from './config.js'
+import { DEFAULT_EFFORTS, effortLabel, isOpenCodeGo, providerName, providerOf } from '../../model/providers.js'
+import { loadConfig, peekConfig } from './config.js'
+import { fetchOpenCodeModels, opencodeSessionId } from './opencode.js'
 
 export interface ToolCall {
   readonly id: string
@@ -77,7 +79,13 @@ export async function* streamChat(input: {
   }
   const response = await fetch(endpoint(config.baseUrl), {
     method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'text/event-stream', authorization: `Bearer ${config.apiKey}` },
+    headers: {
+      'content-type': 'application/json',
+      accept: 'text/event-stream',
+      authorization: `Bearer ${config.apiKey}`,
+      'user-agent': 'grind',
+      ...(isOpenCodeGo(config.provider, config.baseUrl) ? { 'x-opencode-session': opencodeSessionId } : {}),
+    },
     body: JSON.stringify(body),
     ...(input.signal === undefined ? {} : { signal: input.signal }),
   })
@@ -174,38 +182,65 @@ export async function complete(input: {
   return text
 }
 
-const EFFORT_NAMES: Record<string, string> = { low: '快', medium: '标准', high: '深' }
+/** 当前配置用的服务商。启动时配置已经读过，同步问得到。 */
+const currentProvider = (): ReturnType<typeof providerOf> => providerOf(peekConfig()?.provider ?? 'deepseek')
 
 /** 提供给模型选择界面和扫描件选择器的本地模型目录。 */
 export class LocalLlm {
   listProviders(): readonly { id: string; name: string }[] {
-    return [{ id: 'deepseek', name: 'DeepSeek 兼容接口' }]
+    const id = currentProvider()
+    return [{ id, name: providerName(id) }]
   }
 
-  async listModels(_provider: string): Promise<readonly { id: string; name: string }[]> {
+  async listModels(provider: string): Promise<readonly { id: string; name: string }[]> {
     const config = await loadConfig()
+    if (provider === 'opencode-go') {
+      try {
+        const models = await fetchOpenCodeModels({ baseUrl: config.provider === 'opencode-go' ? config.baseUrl : undefined, apiKey: config.provider === 'opencode-go' ? config.apiKey : undefined })
+        if (models.length > 0) return models.map(({ id, name }) => ({ id, name }))
+      } catch { /* 没联上就用已经存下来的 */ }
+    }
     return config.models.map((id) => ({ id, name: id }))
   }
 
-  async resolveModelInfo(_provider: string, model: string): Promise<{
+  async resolveModelInfo(provider: string, model: string, signal?: AbortSignal): Promise<{
     id: string
     name: string
     inputModalities: readonly string[]
     defaultMaxTokens: number
     reasoning: { efforts: readonly { id: string; name: string }[]; defaultEffort?: string }
   }> {
+    const id = providerOf(provider)
+    const config = await loadConfig()
+    let effortIds: readonly string[] = DEFAULT_EFFORTS[id]
+    let name = model
+    let seesImages = true
+    if (id === 'opencode-go') {
+      try {
+        const models = await fetchOpenCodeModels({ baseUrl: config.provider === 'opencode-go' ? config.baseUrl : undefined, apiKey: config.provider === 'opencode-go' ? config.apiKey : undefined })
+        const found = models.find((one) => one.id === model)
+        if (found) {
+          effortIds = found.efforts
+          name = found.name
+          seesImages = found.seesImages
+        }
+      } catch { /* 没联上就按通用档位 */ }
+    }
     return {
       id: model,
-      name: model,
-      inputModalities: ['text', 'image'],
+      name,
+      inputModalities: seesImages ? ['text', 'image'] : ['text'],
       defaultMaxTokens: 8192,
-      reasoning: { efforts: [{ id: 'low', name: EFFORT_NAMES.low! }, { id: 'medium', name: EFFORT_NAMES.medium! }, { id: 'high', name: EFFORT_NAMES.high! }], defaultEffort: 'medium' },
+      reasoning: {
+        efforts: effortIds.map((one) => ({ id: one, name: effortLabel(one) })),
+        ...(id === 'deepseek' ? { defaultEffort: 'medium' } : {}),
+      },
     }
   }
 
   async defaultSelection(): Promise<{ provider: string; model: string }> {
     const config = await loadConfig()
-    return { provider: 'deepseek', model: config.model }
+    return { provider: providerOf(config.provider), model: config.model }
   }
 }
 

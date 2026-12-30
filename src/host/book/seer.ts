@@ -4,7 +4,10 @@
  */
 import type { Context } from '../runtime/context.js'
 import { loadConfig } from '../runtime/config.js'
+import type { GrindConfig } from '../runtime/config.js'
 import { complete, LlmHttpError } from '../runtime/llm.js'
+import { fetchOpenCodeModels } from '../runtime/opencode.js'
+import { defaultPickOf, isOpenCodeGo } from '../../model/providers.js'
 
 import type { Reader, ReadTrouble, ReadWays } from '../../model/book/types.js'
 import type { Turn } from './png.js'
@@ -62,16 +65,36 @@ export function seenIn(reply: string): Seen {
   return { turn: turn === 90 || turn === 180 || turn === 270 ? turn : 0, lines }
 }
 
+/** 认字不求想太深：有低档就用低档，没有就交给模型自己的默认。 */
+async function scanEffortOf(config: GrindConfig, provider: string, model: string): Promise<string | undefined> {
+  if (!isOpenCodeGo(provider, provider === config.provider ? config.baseUrl : undefined)) return 'low'
+  try {
+    const found = (await fetchOpenCodeModels({ baseUrl: config.baseUrl, apiKey: config.apiKey })).find((one) => one.id === model)
+    if (!found) return undefined
+    for (const one of ['minimal', 'low', 'medium', 'high']) if (found.efforts.includes(one)) return one
+  } catch { /* 用模型默认 */ }
+  return undefined
+}
+
 export function hostSeer(ctx: Context, own: () => { readonly provider: string; readonly model: string } | null = () => null): Seer {
-  const readerOf = async (model: string): Promise<{ provider: string; model: string; name: string; sees: boolean }> => ({
-    provider: 'deepseek', model, name: model, sees: true,
-  })
+  const readerOf = async (config: GrindConfig, provider: string, model: string): Promise<{ provider: string; model: string; name: string; sees: boolean }> => {
+    let sees = true
+    if (isOpenCodeGo(provider, provider === config.provider ? config.baseUrl : undefined)) {
+      try {
+        const found = (await fetchOpenCodeModels({ baseUrl: config.baseUrl, apiKey: config.apiKey })).find((one) => one.id === model)
+        if (found) sees = found.seesImages
+      } catch { /* 按能看图试 */ }
+    }
+    return { provider, model, name: model, sees }
+  }
 
   const once = async (by: Reader, png: Uint8Array, asked: string, signal: AbortSignal): Promise<Seen> => {
+    const config = await loadConfig()
+    const effort = await scanEffortOf(config, by.provider, by.model)
     const reply = await complete({
       model: by.model,
       maxTokens: MOST_TOKENS,
-      reasoningEffort: 'low',
+      ...(effort === undefined ? {} : { reasoningEffort: effort }),
       signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
       messages: [
         { role: 'system', content: SYSTEM },
@@ -94,9 +117,12 @@ export function hostSeer(ctx: Context, own: () => { readonly provider: string; r
   return {
     choices: async () => {
       const config = await loadConfig()
-      const picked = own() ?? { provider: 'deepseek', model: config.model }
-      const chosen = await readerOf(picked.model)
-      const others = config.models.filter((id) => id !== picked.model).slice(0, MOST_OTHERS).map((id) => ({ provider: 'deepseek', model: id, name: id }))
+      const picked = own() ?? defaultPickOf(config)
+      const provider = picked.provider || config.provider
+      const chosen = await readerOf(config, provider, picked.model)
+      const others = (provider === config.provider ? config.models : [])
+        .filter((id) => id !== picked.model).slice(0, MOST_OTHERS)
+        .map((id) => ({ provider, model: id, name: id }))
       return { chosen, others }
     },
     read: async (by, png, { no, of, name }, signal) => {

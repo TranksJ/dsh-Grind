@@ -87,7 +87,6 @@ export function NotesPage({ notes }: { readonly notes: SavedNotes }): ReactNode 
       <div className="dt2-wb-root"><Board player={player} view={view} jots={jots} rings={rings} saved points={notes.points} onReply={async () => {}} /></div>
       <footer className="dt2-shared-foot">
         <span>{copy.sharedMade}<a href="https://github.com/SenmuuuuW/dsh-Grind" target="_blank" rel="noreferrer noopener">{copy.sharedPlugin}</a></span>
-        <span>{copy.sharedArt}</span>
       </footer>
     </main>
   )

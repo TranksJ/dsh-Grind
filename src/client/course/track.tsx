@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 
 import type { LessonView, PointView } from '../../model/course/types.js'
 import { Icon } from '../ui/icons.js'
-import { usePlain } from '../ui/plain.js'
-import { TutorFace } from '../ui/tutor.js'
 import { Line } from '../ui/words.js'
 import { useCourseText } from './text.js'
 
@@ -48,7 +46,6 @@ export function Pips({ marks }: { readonly marks: readonly PointView[] }): React
 
 export function Track({ stops, open, onOpen }: { readonly stops: readonly Stop[]; readonly open: string | null; readonly onOpen: (id: string) => void }): ReactNode {
   const copy = useCourseText()
-  const plain = usePlain()
   const root = useRef<HTMLDivElement | null>(null)
   const [room, setRoom] = useState(640)
   useEffect(() => {
@@ -68,7 +65,7 @@ export function Track({ stops, open, onOpen }: { readonly stops: readonly Stop[]
         {stops.map(({ lesson, no, state, today, added }, i) => (
           <button key={lesson.id} type="button" className="dt2-stop" data-dt2-lesson={lesson.id} data-state={state} data-kind={lesson.kind} aria-pressed={open === lesson.id} style={{ left: spots[i]!.x - (cell - 10) / 2, top: spots[i]!.y, width: cell - 10 }} onClick={() => onOpen(lesson.id)}>
             <span className="dt2-stop-dot">
-              {state === 'now' ? (plain ? <Icon name="play" size={22} /> : <TutorFace size={48} />) : state === 'done' ? <Icon name="check" size={22} /> : lesson.kind === 'test' ? <Icon name="quiz" size={22} /> : no}
+              {state === 'now' ? <Icon name="play" size={22} /> : state === 'done' ? <Icon name="check" size={22} /> : lesson.kind === 'test' ? <Icon name="quiz" size={22} /> : no}
               {(added || today) && <em data-new={added ? '' : undefined}>{added ? copy.more.added : copy.today}</em>}
             </span>
             <span className="dt2-stop-title" title={lesson.en ? `${lesson.title} ${lesson.en}` : undefined}><Line text={lesson.title} /></span>

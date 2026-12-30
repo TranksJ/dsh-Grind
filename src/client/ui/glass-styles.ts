@@ -14,7 +14,7 @@ const inGlass = (selectors: string): string => `[data-dt2-back="glass"] :is(${se
 /** 上课时的白板。它自己不滚，里面滚。 */
 const LESSON = '[data-dt2-back="glass"] .dt2-board-col:has(.dt2-wb-root)'
 /** 一片玻璃。 */
-export const SHEETS = '.dt2-bar, .dt2-board-col, .dt2-chat-col, .dt2-today, .dt2-resume, .dt2-recall, .dt2-home-new, .dt2-shelf, .dt2-remove, .dt2-home-sample, .dt2-home-credit, .dt2-about-open, .dt2-home-failed'
+export const SHEETS = '.dt2-bar, .dt2-board-col, .dt2-chat-col, .dt2-today, .dt2-resume, .dt2-recall, .dt2-home-new, .dt2-shelf, .dt2-remove, .dt2-home-sample, .dt2-about-open, .dt2-home-failed'
 /** 玻璃上的卡片。 */
 const CARDS = inGlass('.dt2-today-log, .dt2-composer, .dt2-sample, .dt2-binder, .dt2-web-panel, .dt2-week, .dt2-grill-card, .dt2-quiz-card, .dt2-quiz, .dt2-card, .dt2-map-frame, .dt2-ol-frame, .dt2-unit, .dt2-route-ways, .dt2-again, .dt2-route-note, .dt2-route-foot > .dt2-answer-row, .dt2-more > .dt2-answer-row, .dt2-told > div, .dt2-biblio, .dt2-spread, .dt2-edit-row, .dt2-cq-result li, .dt2-notes-sheet, .dt2-wb-ask, .dt2-wb-retell, .dt2-wb-pauses, .dt2-wb-term, .dt2-wb-versus, .dt2-wb-sheetcard')
 /** 浮在别的东西上面的。 */
@@ -92,7 +92,6 @@ ${FLOATS} { background: linear-gradient(150deg, var(--dt2-glow), transparent 40%
 [data-dt2-back="glass"] :is(.dt2-resume, .dt2-recall) { margin-top: 0; border-radius: 24px; }
 [data-dt2-back="glass"] :is(.dt2-home-new, .dt2-shelf, .dt2-remove) { padding: 24px 26px 26px; border-radius: 34px; }
 [data-dt2-back="glass"] .dt2-home-sample { align-self: center; border-radius: 99px; }
-[data-dt2-back="glass"] .dt2-home-credit { align-self: center; padding: 4px 14px; border-radius: 99px; }
 [data-dt2-back="glass"] .dt2-about-open { margin-bottom: 0; padding: 5px; border-radius: 99px; } [data-dt2-back="glass"] .dt2-about-open > .dt2-btn { border-radius: 99px; }
 [data-dt2-back="glass"] .dt2-shelf:has(.dt2-menu, .dt2-remove-ask) { position: relative; z-index: 2; }
 

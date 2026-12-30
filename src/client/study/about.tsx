@@ -2,10 +2,7 @@
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 
-import { GlassSwitch } from '../ui/glass.js'
 import { Icon } from '../ui/icons.js'
-import { PlainSwitch } from '../ui/plain.js'
-import { useLocale } from '../text.js'
 import { SettingsButton } from '../standalone/settings.js'
 import { useStudyText } from './text.js'
 
@@ -17,7 +14,6 @@ export function About({ now }: { readonly now?: Date }): ReactNode {
   void now
   const copy = useStudyText()
   const { about } = copy
-  const locale = useLocale()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDialogElement | null>(null)
   useEffect(() => { if (open) box.current?.showModal() }, [open])
@@ -38,9 +34,6 @@ export function About({ now }: { readonly now?: Date }): ReactNode {
               <h3>本地独立版</h3>
               <p>课程、教材和练习记录都保存在这台电脑上。模型调用使用你在「设置」里填写的接口和 API Key。</p>
             </section>
-            <section className="dt2-about-look"><PlainSwitch locale={locale} /></section>
-            <section className="dt2-about-look"><GlassSwitch locale={locale} /></section>
-            <p className="dt2-about-credit">{copy.artCredit}</p>
           </div>
         </dialog>
       )}

@@ -3,7 +3,7 @@
  * 独立版入口：在本机起一个 HTTP 服务，浏览器打开就能用。
  * - 不需要 DSH 桌面端，也不依赖任何 @deepseek-ai 运行时包。
  * - 数据默认放在 ~/.grind，可用 GRIND_HOME 改。
- * - 模型接口默认 DeepSeek，可在页面右上角「设置」里填 Key / 地址 / 模型，或设环境变量 DEEPSEEK_API_KEY。
+ * - 模型接口默认 DeepSeek，可在页面右上角「设置」里选服务商（DeepSeek / OpenCode Go / 自定义）、填 Key / 地址 / 模型 / 思考强度，或设环境变量。
  */
 import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -16,12 +16,15 @@ import { apply } from './index.js'
 import { AppContext } from './runtime/context.js'
 import type { WebRoute, WebServerLike } from './runtime/context.js'
 import { loadConfig, saveConfig } from './runtime/config.js'
+import type { GrindConfig } from './runtime/config.js'
 import { LocalLlm } from './runtime/llm.js'
+import { fetchOpenCodeModels, OpenCodeModelsError } from './runtime/opencode.js'
 import { SystemPromptService } from './runtime/prompt.js'
 import { DomainFacility } from './runtime/storage.js'
 import { ToolsHub } from './runtime/tools.js'
 import { AgentRuntime } from './runtime/agent.js'
 import { createUserMessage } from './runtime/llm.js'
+import { defaultPickOf, presetOf, PROVIDER_IDS } from '../model/providers.js'
 import { SAFE_KEY } from '../model/schema.js'
 
 export interface StandaloneOptions {
@@ -33,12 +36,31 @@ export interface StandaloneOptions {
 const ChatSend = z.object({ sessionId: z.string().regex(SAFE_KEY), text: z.string().trim().min(1).max(4000) })
 const SessionId = z.string().regex(SAFE_KEY)
 const SettingsBody = z.object({
+  provider: z.enum(PROVIDER_IDS).optional(),
   baseUrl: z.string().trim().max(500).optional(),
   apiKey: z.string().max(500).optional(),
   model: z.string().trim().max(200).optional(),
   models: z.array(z.string().trim().min(1).max(200)).max(20).optional(),
+  reasoningEffort: z.string().trim().max(40).optional(),
   clearKey: z.boolean().optional(),
 }).strict()
+const ModelsBody = z.object({
+  provider: z.enum(PROVIDER_IDS).optional(),
+  baseUrl: z.string().trim().max(500).optional(),
+  apiKey: z.string().max(500).optional(),
+  refresh: z.boolean().optional(),
+}).strict()
+
+const settingsView = (config: GrindConfig): Record<string, unknown> => ({
+  ok: true,
+  provider: config.provider,
+  baseUrl: config.baseUrl,
+  model: config.model,
+  models: config.models,
+  reasoningEffort: config.reasoningEffort ?? '',
+  hasKey: config.apiKey.length > 0,
+  deepseekBaseUrl: config.deepseekBaseUrl ?? '',
+})
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status
@@ -143,18 +165,38 @@ class StandaloneWeb {
         const url = new URL(req.url ?? '/', 'http://127.0.0.1')
         const path = url.pathname.replace('/diagnostic-tutor/settings', '')
         if (req.method === 'GET' && (path === '' || path === '/')) {
+          return sendJson(res, 200, settingsView(await loadConfig()))
+        }
+        if (req.method === 'POST' && path === '/models') {
+          const parsed = ModelsBody.safeParse(await readJson(req))
+          if (!parsed.success) return sendJson(res, 400, { ok: false, error: { code: 'invalid-input', message: parsed.error.issues.map((i) => i.message).join('; ') } })
           const config = await loadConfig()
-          return sendJson(res, 200, { ok: true, baseUrl: config.baseUrl, model: config.model, models: config.models, hasKey: config.apiKey.length > 0, deepseekBaseUrl: config.deepseekBaseUrl ?? '' })
+          const provider = parsed.data.provider ?? config.provider
+          if (provider !== 'opencode-go') return sendJson(res, 400, { ok: false, error: { code: 'invalid-input', message: 'only opencode-go has a remote model list' } })
+          const baseUrl = parsed.data.baseUrl?.trim() || (config.provider === 'opencode-go' ? config.baseUrl : presetOf('opencode-go').baseUrl)
+          const typedKey = parsed.data.apiKey?.trim()
+          const savedKey = config.provider === 'opencode-go' ? config.apiKey : ''
+          try {
+            const models = await fetchOpenCodeModels({ baseUrl, apiKey: typedKey || savedKey || undefined, force: parsed.data.refresh === true })
+            return sendJson(res, 200, { ok: true, models: models.map(({ id, name, efforts, seesImages }) => ({ id, name, efforts, seesImages })) })
+          } catch (error) {
+            const message = error instanceof OpenCodeModelsError ? error.message : '读取 OpenCode Go 模型列表失败'
+            const status = error instanceof OpenCodeModelsError && (error.status === 401 || error.status === 403) ? 401 : 502
+            return sendJson(res, status, { ok: false, error: { code: 'models-unreadable', message } })
+          }
         }
         if (req.method === 'POST' && path === '/save') {
           const parsed = SettingsBody.safeParse(await readJson(req))
           if (!parsed.success) return sendJson(res, 400, { ok: false, error: { code: 'invalid-input', message: parsed.error.issues.map((i) => i.message).join('; ') } })
+          const before = await loadConfig()
           const patch = { ...parsed.data }
           if (patch.clearKey === true) patch.apiKey = ''
           else if (patch.apiKey === '' || patch.apiKey === undefined) delete patch.apiKey
           if ('models' in patch && patch.models && patch.models.length === 0) delete patch.models
           const config = await saveConfig(patch as Parameters<typeof saveConfig>[0])
-          return sendJson(res, 200, { ok: true, baseUrl: config.baseUrl, model: config.model, models: config.models, hasKey: config.apiKey.length > 0, deepseekBaseUrl: config.deepseekBaseUrl ?? '' })
+          await this.#agents.reloadConfig()
+          this.#agents.followDefault(defaultPickOf(before), defaultPickOf(config))
+          return sendJson(res, 200, settingsView(config))
         }
         sendJson(res, 404, { ok: false, error: { code: 'not-found', message: 'no such route' } })
       },

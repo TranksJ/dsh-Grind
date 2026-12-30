@@ -37,7 +37,6 @@ export const STUDY_STYLES = `
 /* 气泡的尾巴指着鲸鱼娘；简约模式里她不在，也就没有尾巴 */
 .dt2-today-top:not(:has(> .dt2-tutor)) { grid-template-columns: minmax(0, 1fr); padding-right: 8px; } .dt2-today-top:not(:has(> .dt2-tutor)) .dt2-bubble::after { display: none; }
 .dt2-recall-done:not(:has(> .dt2-tutor)) { grid-template-columns: minmax(0, 460px); }
-.dt2-about-look { display: grid; gap: 8px; font-size: 14px; } .dt2-about-look > small { color: var(--dt2-muted); font-size: 12px; }
 .dt2-bubble::after { content: ''; position: absolute; right: -13px; bottom: 30px; border: 9px solid transparent; border-left: 15px solid var(--dt2-tint); border-right: 0; border-bottom-width: 5px; }
 .dt2-bubble blockquote { margin: 0; padding-right: 10px; font-size: 20px; font-weight: 500; line-height: 1.6; text-wrap: balance; animation: dt2-unfold 320ms var(--dt2-out); }
 .dt2-bubble figcaption { display: flex; align-items: center; justify-content: space-between; color: var(--dt2-muted); font-size: 13px; }
@@ -197,8 +196,6 @@ body[data-ds-dark-theme] .dt2-snips > div { filter: brightness(0.9); } .dt2-snip
 .dt2-about-group { display: grid; justify-items: center; gap: 8px; text-align: center; } .dt2-about-group img { display: block; padding: 8px; border-radius: 12px; background: #fff; } .dt2-about-group small { color: var(--dt2-muted); font-size: 12px; line-height: 1.5; }
 .dt2-about-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .dt2-about a.dt2-btn { text-decoration: none; }
 .dt2-model { gap: 18px; } .dt2-model > p:empty { display: none; } .dt2-model-open { min-width: 0; max-width: 260px; } .dt2-model-open > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dt2-about .dt2-about-credit { color: var(--dt2-muted); font-size: 12px; }
-.dt2-home-credit { margin: 0; color: var(--dt2-muted); font-size: 12px; line-height: 1.6; text-align: center; }
 
 .dt2-ideas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 36px; }
 .dt2-ideas-h { grid-column: 1 / -1; margin: 0; color: var(--dt2-muted); font-size: 13px; }

@@ -88,4 +88,4 @@ pnpm build
 
 ## 授权
 
-代码按 MIT 授权；插画为二次创作，遵循 CC BY-NC-SA 4.0；内嵌字体和播放器许可见 `LICENSE`、`NOTICE`、`licenses/`。
+学科封面由项目程序原创绘制，按 MIT 授权随代码分发；其余插画为二次创作，遵循 CC BY-NC-SA 4.0；内嵌字体和播放器许可见 `LICENSE`、`NOTICE`、`licenses/`。

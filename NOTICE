@@ -15,13 +15,18 @@ https://www.bilibili.com/opus/1231977657712771073
 鲸鱼娘造型设计 / Character design: ZipZipPipe
 https://space.bilibili.com/4168597
 
-本项目使用 Codex 生图工具对上述形象进行二次创作，制作了导师头像、表情、
-姿态、学科封面和配图。项目插画位于源码的 src/client/ui/art/，分发时嵌入
-lib/client.js 和 lib/share.js。DSH-Grind 与深度求索公司没有隶属关系。
+本项目使用 Codex 生图工具对上述形象进行二次创作，制作了关系图小图和实验器材图；
+旧版导师头像、表情和学科封面已移除。现在的学科封面由项目用矢量绘图程序原创
+（源码见 tools/art/covers.mjs），按 MIT 许可随代码分发。插画位于源码的
+src/client/ui/art/ 与 src/client/lecture/art/，分发时嵌入 lib/client.js、
+lib/share.js 和 lib/lab-art/。DSH-Grind 与深度求索公司没有隶属关系。
 
 DSH-Grind adapted the character and design using Codex image generation to make
-tutor portraits, expressions, poses, subject covers and illustrations.
-The project artwork is bundled in the client and shared lesson player.
+diagram illustrations and lab equipment pictures; earlier tutor portraits,
+expressions and subject covers were removed. The current subject covers are
+original vector drawings made by the project (source: tools/art/covers.mjs) and
+are distributed under the MIT license with the code. The remaining artwork is
+bundled in the client, shared lesson player and lab art folder.
 DSH-Grind is independent of DeepSeek.
 
 插画授权 / Artwork license: CC BY-NC-SA 4.0
